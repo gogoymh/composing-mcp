@@ -16,6 +16,7 @@ from .ear import analyze_render, generate_visualizations
 from .exporters import export_master_wav, export_midi, export_play_guide, export_stems_wav
 from .models import (
     AutomationCurve,
+    AutomationPoint,
     EffectConfig,
     MAX_NOTES_PER_TRACK,
     MAX_PROJECT_BARS,
@@ -30,10 +31,13 @@ from .models import (
     Track,
 )
 from .presets import get_preset, list_presets
+from .reference import ReferenceError, ReferenceStore
 from .renderer import ProjectRenderer, write_wav
 from .store import ProjectStore
 from .theory import (
+    DRUM_PITCH_MAP,
     build_instrument_constraints,
+    generate_arpeggio_notes,
     generate_drum_pattern_notes,
     humanize_notes,
     midi_to_note_name,
@@ -41,12 +45,14 @@ from .theory import (
     parse_pitch,
     snap_pitch_to_allowed,
     validate_track_constraints,
+    vary_motif_notes,
 )
 
 
 mcp = FastMCP("composing-mcp")
 store = ProjectStore()
 renderer = ProjectRenderer()
+ref_store = ReferenceStore()
 
 
 def _err(code: str, message: str, field: str | None = None, allowed: Any = None) -> dict[str, Any]:
@@ -193,12 +199,12 @@ def project_update_timeline(
 
 @mcp.tool()
 def project_history_and_storage(
-    action: Literal["save_json", "load_json", "undo", "redo", "snapshot_save", "snapshot_list", "snapshot_restore"],
+    action: Literal["save_json", "load_json", "undo", "redo", "snapshot_save", "snapshot_list", "snapshot_restore", "status"],
     path: str | None = None,
     snapshot_name: str | None = None,
     project_id: str | None = None,
 ) -> dict[str, Any]:
-    """Persist project JSON, undo/redo edits, or manage named checkpoint snapshots."""
+    """Persist project JSON, undo/redo edits, inspect history status, or manage named checkpoint snapshots."""
     try:
         if action == "save_json":
             if not path:
@@ -212,21 +218,27 @@ def project_history_and_storage(
             return {"ok": True, "action": action, "project_id": proj.id, "name": proj.name}
         if action == "undo":
             proj = store.undo(project_id)
-            return {"ok": True, "action": action, "project_id": proj.id}
+            return {"ok": True, "action": action, "project_id": proj.id, **store.history_status(proj.id)}
         if action == "redo":
             proj = store.redo(project_id)
-            return {"ok": True, "action": action, "project_id": proj.id}
+            return {"ok": True, "action": action, "project_id": proj.id, **store.history_status(proj.id)}
         if action == "snapshot_save":
             if not snapshot_name:
                 return _err("MISSING_FIELD", "snapshot_name is required", field="snapshot_name")
             return {"ok": True, **store.save_snapshot(snapshot_name, project_id)}
         if action == "snapshot_list":
-            return {"ok": True, "snapshots": store.list_snapshots(project_id)}
+            return {
+                "ok": True,
+                "snapshots": store.list_snapshots(project_id),
+                "details": store.list_snapshots_detailed(project_id),
+            }
         if action == "snapshot_restore":
             if not snapshot_name:
                 return _err("MISSING_FIELD", "snapshot_name is required", field="snapshot_name")
             proj = store.restore_snapshot(snapshot_name, project_id)
             return {"ok": True, "action": action, "project_id": proj.id, "restored": snapshot_name}
+        if action == "status":
+            return {"ok": True, **store.history_status(project_id)}
         return _err("INVALID_ACTION", f"Unsupported action '{action}'")
     except Exception as exc:
         return _err("HISTORY_ERROR", str(exc))
@@ -340,6 +352,111 @@ def track_manage(
         }
     except Exception as exc:
         return _err("TRACK_ERROR", str(exc))
+
+
+@mcp.tool()
+def synth_tune_patch(
+    track_id: str,
+    params: dict[str, Any] | None = None,
+    effects: list[dict[str, Any]] | None = None,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    """Inspect or directly tune custom synthesizer parameters (oscillator, filter, ADSR, LFO, FM, Karplus-Strong pluck, resonant percussion) and optional insert DSP chain on a track."""
+    try:
+        proj = store.get(project_id)
+        trk = _find_track(proj, track_id)
+        if params or effects is not None:
+            store.push_undo(proj.id)
+        if params:
+            merged = trk.patch.model_dump()
+            for k, v in params.items():
+                if k in ("amp_env", "filter_env") and isinstance(v, dict) and isinstance(merged.get(k), dict):
+                    merged[k] = {**merged[k], **v}
+                else:
+                    merged[k] = v
+            trk.patch = SynthPatch.model_validate(merged)
+        if effects is not None:
+            trk.effects = [EffectConfig.model_validate(e) for e in effects]
+        return {
+            "ok": True,
+            "track_id": trk.id,
+            "preset": trk.preset,
+            "patch": trk.patch.model_dump(),
+            "effects": [e.model_dump() for e in trk.effects],
+        }
+    except Exception as exc:
+        return _err("SYNTH_TUNE_ERROR", str(exc))
+
+
+@mcp.tool()
+def track_set_automation(
+    track_id: str,
+    parameter: Literal[
+        "volume_db",
+        "pan",
+        "filter_cutoff",
+        "filter_resonance",
+        "reverb_wet",
+        "delay_wet",
+        "chorus_wet",
+        "saturation_mix",
+        "effect_mix",
+    ],
+    points: list[dict[str, Any]] | None = None,
+    interpolation: Literal["linear", "exponential"] = "linear",
+    effect_index: int | None = None,
+    clear: bool = False,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    """Add, update, or clear a timeline automation curve on a track. Each point accepts {'beat': float, 'value': float} or {'bar': int, 'beat': float, 'value': float}."""
+    try:
+        proj = store.get(project_id)
+        trk = _find_track(proj, track_id)
+        bpb = proj.time_signature.beats_per_bar
+        store.push_undo(proj.id)
+
+        if clear:
+            trk.automations = [a for a in trk.automations if a.parameter != parameter]
+            return {"ok": True, "track_id": track_id, "parameter": parameter, "cleared": True}
+
+        if not points:
+            return _err("MISSING_FIELD", "points list is required unless clear=True", field="points")
+
+        parsed_pts: list[AutomationPoint] = []
+        for pt in points:
+            if "value" not in pt:
+                return _err("MISSING_FIELD", "Each automation point requires 'value'", field="points")
+            if "bar" in pt:
+                bar_num = int(pt["bar"])
+                beat_in_bar = float(pt.get("beat", 1.0))
+                if bar_num < 1 or beat_in_bar < 1.0:
+                    return _err("INVALID_TIMELINE", "bar and beat must be >= 1", field="points")
+                beat_pos = (bar_num - 1) * bpb + (beat_in_bar - 1.0)
+            elif "beat" in pt:
+                beat_pos = float(pt["beat"])
+                if beat_pos < 0.0:
+                    return _err("INVALID_TIMELINE", "beat must be >= 0", field="points")
+            else:
+                return _err("MISSING_FIELD", "Each automation point needs 'beat' or 'bar'", field="points")
+            parsed_pts.append(AutomationPoint(beat=round(beat_pos, 4), value=float(pt["value"])))
+
+        curve = AutomationCurve(
+            parameter=parameter,
+            interpolation=interpolation,
+            effect_index=effect_index,
+            points=sorted(parsed_pts, key=lambda p: p.beat),
+        )
+        trk.automations = [a for a in trk.automations if a.parameter != parameter] + [curve]
+        return {
+            "ok": True,
+            "track_id": track_id,
+            "parameter": parameter,
+            "interpolation": interpolation,
+            "points_count": len(curve.points),
+            "automations": [a.parameter for a in trk.automations],
+        }
+    except Exception as exc:
+        return _err("AUTOMATION_ERROR", str(exc))
 
 
 @mcp.tool()
@@ -675,6 +792,237 @@ def compose_drum_groove(
 
 
 @mcp.tool()
+def compose_arpeggio(
+    track_id: str,
+    chords: list[str],
+    start_bar: int = 1,
+    bars_per_chord: float = 1.0,
+    octave: int = 4,
+    pattern: Literal["up", "down", "up_down", "down_up", "broken", "random"] = "up_down",
+    subdivision: float = 0.5,
+    octaves: int = 1,
+    gate: float = 0.9,
+    velocity: int = 82,
+    clear_range: bool = False,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    """Generate a musical arpeggio across a chord progression with pattern, subdivision, octave span, and gate control."""
+    try:
+        proj = store.get(project_id)
+        trk = _find_track(proj, track_id)
+        bpb = proj.time_signature.beats_per_bar
+        store.push_undo(proj.id)
+
+        if clear_range:
+            lo = (start_bar - 1) * bpb
+            hi = lo + len(chords) * bars_per_chord * bpb
+            trk.notes = [n for n in trk.notes if not (lo <= n.start_beat < hi)]
+
+        gen = generate_arpeggio_notes(
+            chords=chords,
+            start_bar=start_bar,
+            bars_per_chord=bars_per_chord,
+            beats_per_bar=bpb,
+            octave=octave,
+            pattern=pattern,
+            subdivision=subdivision,
+            octaves=octaves,
+            gate=gate,
+            velocity=velocity,
+            seed=proj.seed,
+            id_prefix=f"arp_{uuid.uuid4().hex[:4]}",
+        )
+        added, viols = _apply_note_additions(proj, trk, gen)
+        trk.notes.extend(added)
+        return {
+            "ok": True,
+            "track_id": track_id,
+            "pattern": pattern,
+            "notes_added": len(added),
+            "constraint_warnings": viols,
+        }
+    except Exception as exc:
+        return _err("ARPEGGIO_ERROR", str(exc))
+
+
+@mcp.tool()
+def compose_motif_variation(
+    track_id: str,
+    source_start_bar: int,
+    source_end_bar: int,
+    target_bar: int,
+    variation_type: Literal["ending_change", "octave_shift", "rhythmic_variation", "invert", "embellish"] = "ending_change",
+    octave_shift: int = 1,
+    clear_target: bool = True,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    """Create a musical motif variation from [source_start_bar, source_end_bar] and place it at target_bar."""
+    try:
+        proj = store.get(project_id)
+        trk = _find_track(proj, track_id)
+        bpb = proj.time_signature.beats_per_bar
+        if source_start_bar < 1 or source_end_bar < source_start_bar or target_bar < 1:
+            return _err("INVALID_BAR_RANGE", "source_start_bar <= source_end_bar and all bar numbers must be >= 1")
+        store.push_undo(proj.id)
+
+        span_bars = source_end_bar - source_start_bar + 1
+        varied = vary_motif_notes(
+            trk.notes,
+            source_start_bar=source_start_bar,
+            source_end_bar=source_end_bar,
+            target_bar=target_bar,
+            beats_per_bar=bpb,
+            variation_type=variation_type,
+            key=proj.key,
+            scale=proj.scale,
+            octave_shift=octave_shift,
+            seed=proj.seed,
+            id_prefix=f"var_{uuid.uuid4().hex[:4]}",
+        )
+        if clear_target:
+            t_lo = (target_bar - 1) * bpb
+            t_hi = (target_bar - 1 + span_bars) * bpb
+            trk.notes = [n for n in trk.notes if not (t_lo <= n.start_beat < t_hi)]
+
+        added, viols = _apply_note_additions(proj, trk, varied)
+        trk.notes.extend(added)
+        return {
+            "ok": True,
+            "track_id": track_id,
+            "variation_type": variation_type,
+            "target_bar": target_bar,
+            "notes_added": len(added),
+            "constraint_warnings": viols,
+        }
+    except Exception as exc:
+        return _err("MOTIF_VARIATION_ERROR", str(exc))
+
+
+@mcp.tool()
+def compose_section_duplicate_and_vary(
+    source_start_bar: int,
+    source_end_bar: int,
+    target_start_bar: int,
+    new_section_name: str | None = None,
+    include_tracks: list[str] | None = None,
+    exclude_tracks: list[str] | None = None,
+    octave_lift_tracks: list[str] | None = None,
+    velocity_delta: int = 0,
+    add_drum_fill: bool = True,
+    vary_melody_ending: bool = True,
+    clear_target: bool = True,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    """Duplicate a multi-track section to target_start_bar and apply arrangement variations (layer filtering, octave lift, velocity shift, drum fill, melody ending turnaround)."""
+    try:
+        proj = store.get(project_id)
+        bpb = proj.time_signature.beats_per_bar
+        if source_start_bar < 1 or source_end_bar < source_start_bar or target_start_bar < 1:
+            return _err("INVALID_BAR_RANGE", "Invalid source/target bar range")
+        store.push_undo(proj.id)
+
+        span_bars = source_end_bar - source_start_bar + 1
+        target_end_bar = target_start_bar + span_bars - 1
+        if target_end_bar > proj.length_bars:
+            if target_end_bar > MAX_PROJECT_BARS:
+                return _err("INVALID_LENGTH", f"Target exceeds MAX_PROJECT_BARS ({MAX_PROJECT_BARS})")
+            proj.length_bars = target_end_bar
+
+        lo = (source_start_bar - 1) * bpb
+        hi = source_end_bar * bpb
+        t_lo = (target_start_bar - 1) * bpb
+        t_hi = target_end_bar * bpb
+        shift = (target_start_bar - source_start_bar) * bpb
+
+        inc_set = set(include_tracks) if include_tracks else None
+        exc_set = set(exclude_tracks or [])
+        lift_set = set(octave_lift_tracks or [])
+
+        modified_tracks: dict[str, int] = {}
+        for trk in proj.tracks:
+            if inc_set is not None and trk.id not in inc_set:
+                continue
+            if trk.id in exc_set:
+                continue
+            src_notes = [n for n in trk.notes if lo <= n.start_beat < hi]
+            if not src_notes:
+                continue
+
+            if clear_target:
+                trk.notes = [n for n in trk.notes if not (t_lo <= n.start_beat < t_hi)]
+
+            if vary_melody_ending and trk.role in ("melody", "solo"):
+                new_notes = vary_motif_notes(
+                    trk.notes + src_notes,
+                    source_start_bar=source_start_bar,
+                    source_end_bar=source_end_bar,
+                    target_bar=target_start_bar,
+                    beats_per_bar=bpb,
+                    variation_type="ending_change",
+                    key=proj.key,
+                    scale=proj.scale,
+                    seed=proj.seed,
+                    id_prefix=f"sec_{uuid.uuid4().hex[:4]}",
+                )
+            else:
+                new_notes = [
+                    n.model_copy(
+                        update={
+                            "id": f"sec_{uuid.uuid4().hex[:5]}_{i}",
+                            "start_beat": round(n.start_beat + shift, 4),
+                        }
+                    )
+                    for i, n in enumerate(src_notes)
+                ]
+
+            if trk.id in lift_set and trk.role != "drums":
+                new_notes = [
+                    n.model_copy(update={"pitch": min(127, n.pitch + 12)})
+                    for n in new_notes
+                ]
+            if velocity_delta != 0:
+                new_notes = [
+                    n.model_copy(update={"velocity": int(max(1, min(127, n.velocity + velocity_delta)))})
+                    for n in new_notes
+                ]
+
+            if add_drum_fill and trk.role == "drums" and bpb >= 4.0:
+                last_bar_start = (target_end_bar - 1) * bpb
+                for f_i, (off, dname, fvel) in enumerate(
+                    [(3.0, "snare", 86), (3.25, "tom_high", 84), (3.5, "tom_mid", 88), (3.75, "tom_low", 94)]
+                ):
+                    new_notes.append(
+                        Note(
+                            id=f"fill_{uuid.uuid4().hex[:5]}_{f_i}",
+                            pitch=DRUM_PITCH_MAP[dname],
+                            start_beat=round(last_bar_start + off, 4),
+                            duration_beats=0.2,
+                            velocity=int(max(1, min(127, fvel + velocity_delta))),
+                        )
+                    )
+
+            added, _ = _apply_note_additions(proj, trk, new_notes)
+            trk.notes.extend(added)
+            modified_tracks[trk.id] = len(added)
+
+        if new_section_name:
+            proj.sections = [
+                s for s in proj.sections if not (s.start_bar == target_start_bar and s.end_bar == target_end_bar)
+            ]
+            proj.sections.append(Section(name=new_section_name, start_bar=target_start_bar, end_bar=target_end_bar))
+            proj.sections.sort(key=lambda s: s.start_bar)
+
+        return {
+            "ok": True,
+            "target_range": {"start_bar": target_start_bar, "end_bar": target_end_bar},
+            "section_name": new_section_name,
+            "modified_tracks": modified_tracks,
+        }
+    except Exception as exc:
+        return _err("SECTION_VARY_ERROR", str(exc))
+
+
+@mcp.tool()
 def track_humanize(
     track_id: str,
     swing: float = 0.15,
@@ -710,6 +1058,7 @@ def render_and_listen(
     output_dir: str | None = None,
     wav_filename: str | None = None,
     generate_charts: bool = True,
+    spectrogram_filename: str = "spectrogram_waveform.png",
     save_report_json: str | None = None,
     project_id: str | None = None,
 ) -> dict[str, Any]:
@@ -733,7 +1082,13 @@ def render_and_listen(
         report = analyze_render(proj, res)
         charts: dict[str, str] = {}
         if generate_charts:
-            charts = generate_visualizations(proj, res, report, out_base)
+            charts = generate_visualizations(
+                proj,
+                res,
+                report,
+                out_base,
+                spectrogram_filename=spectrogram_filename,
+            )
 
         report_path: str | None = None
         if save_report_json:
@@ -804,6 +1159,60 @@ def compare_ear_reports(report_before_path: str, report_after_path: str) -> dict
         }
     except Exception as exc:
         return _err("COMPARE_ERROR", str(exc))
+
+
+@mcp.tool()
+def reference_register_and_analyze(
+    path: str,
+    reference_id: str | None = None,
+) -> dict[str, Any]:
+    """Register and analyze a local reference audio (WAV/MP3/etc.) or Standard MIDI (.mid) file, extracting estimated tempo, key, loudness, 7-band spectral profile, and segment energy curve."""
+    try:
+        info = ref_store.register_and_analyze(path=path, reference_id=reference_id)
+        return {"ok": True, **info}
+    except ReferenceError as exc:
+        return _err(exc.code, exc.message, field="path")
+    except Exception as exc:
+        return _err("REFERENCE_ERROR", str(exc), field="path")
+
+
+@mcp.tool()
+def reference_list() -> dict[str, Any]:
+    """List all registered reference tracks."""
+    return {"ok": True, "references": ref_store.list_references()}
+
+
+@mcp.tool()
+def reference_compare(
+    reference_id: str,
+    mode: Literal["preview", "master"] = "preview",
+    start_bar: int = 1,
+    end_bar: int | None = None,
+    output_dir: str | None = None,
+    comparison_image_filename: str = "reference_comparison.png",
+    save_report_json: str | None = None,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    """Compare the current project against a registered reference, returning a quantitative JSON diff report and a spectrum-overlay + stacked-spectrogram comparison PNG."""
+    try:
+        proj = store.get(project_id)
+        res = renderer.render(proj, mode=mode, start_bar=start_bar, end_bar=end_bar)
+        proj_report = analyze_render(proj, res)
+        out_base = Path(output_dir) if output_dir else (Path(proj.workspace_dir) / "renders" / proj.id)
+        comp = ref_store.compare_with_render(
+            reference_id=reference_id,
+            project=proj,
+            render_res=res,
+            project_report=proj_report,
+            output_dir=out_base,
+            comparison_image_filename=comparison_image_filename,
+            save_report_json=save_report_json,
+        )
+        return {"ok": True, **comp}
+    except ReferenceError as exc:
+        return _err(exc.code, exc.message, field="reference_id")
+    except Exception as exc:
+        return _err("REFERENCE_COMPARE_ERROR", str(exc))
 
 
 @mcp.tool()

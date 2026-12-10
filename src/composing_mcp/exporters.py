@@ -35,19 +35,30 @@ def export_stems_wav(
     renderer: ProjectRenderer,
     output_dir: str | Path,
     bit_depth: Literal[16, 24] = 24,
+    include_muted: bool = False,
 ) -> dict:
     """Render and export per-track stereo stems as WAV files."""
-    res = renderer.render(project, mode="master", start_bar=1, end_bar=project.length_bars)
+    solo_ids = [t.id for t in project.tracks] if include_muted else None
+    res = renderer.render(
+        project,
+        mode="master",
+        start_bar=1,
+        end_bar=project.length_bars,
+        solo_track_ids=solo_ids,
+    )
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     files: dict[str, str] = {}
     for tid, stem_audio in res.track_audios.items():
-        p = write_wav(out_dir / f"{tid}.wav", stem_audio, res.sample_rate, bit_depth=bit_depth)
+        safe_name = "".join(c if (c.isalnum() or c in ("-", "_")) else "_" for c in tid).strip("_") or "track"
+        p = write_wav(out_dir / f"{safe_name}.wav", stem_audio, res.sample_rate, bit_depth=bit_depth)
         files[tid] = str(p.resolve())
     return {
         "output_dir": str(out_dir.resolve()),
         "sample_rate": res.sample_rate,
         "bit_depth": bit_depth,
+        "duration_sec": round(res.master_audio.shape[0] / res.sample_rate, 3),
+        "stem_count": len(files),
         "stems": files,
     }
 

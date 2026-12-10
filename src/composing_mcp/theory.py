@@ -464,3 +464,276 @@ def humanize_notes(
             vel = int(np.clip(vel + int(rng.integers(-velocity_jitter, velocity_jitter + 1)), 1, 127))
         result.append(n.model_copy(update={"start_beat": round(new_sb, 4), "velocity": vel}))
     return result
+
+
+def _snap_to_scale(pitch: int, scale_pcs: set[int]) -> int:
+    """Snap a MIDI pitch to the nearest pitch belonging to scale_pcs within 0..127."""
+    p = int(np.clip(pitch, 0, 127))
+    if (p % 12) in scale_pcs:
+        return p
+    for delta in range(1, 7):
+        if p + delta <= 127 and ((p + delta) % 12) in scale_pcs:
+            return p + delta
+        if p - delta >= 0 and ((p - delta) % 12) in scale_pcs:
+            return p - delta
+    return p
+
+
+def generate_arpeggio_notes(
+    chords: list[str],
+    start_bar: int = 1,
+    bars_per_chord: float = 1.0,
+    beats_per_bar: float = 4.0,
+    octave: int = 4,
+    pattern: str = "up_down",
+    subdivision: float = 0.5,
+    octaves: int = 1,
+    gate: float = 0.9,
+    velocity: int = 82,
+    seed: int = 42,
+    id_prefix: str = "arp",
+) -> list[Note]:
+    """Generate musical arpeggio notes across a chord progression."""
+    if not chords:
+        raise ValueError("chords list cannot be empty")
+    if subdivision <= 0.0 or subdivision > 4.0:
+        raise ValueError("subdivision must be in (0, 4]")
+    octaves = max(1, min(int(octaves), 3))
+    gate = float(np.clip(gate, 0.1, 2.0))
+    rng = np.random.default_rng(seed)
+
+    pat = pattern.strip().lower()
+    valid_pats = ("up", "down", "up_down", "down_up", "broken", "random")
+    if pat not in valid_pats:
+        raise ValueError(f"Unknown arpeggio pattern '{pattern}'. Available: {valid_pats}")
+
+    start_beat_0 = (start_bar - 1) * beats_per_bar
+    chord_dur = bars_per_chord * beats_per_bar
+    out: list[Note] = []
+    idx = 0
+
+    for c_i, sym in enumerate(chords):
+        base_pitches = parse_chord_symbol(sym, base_octave=octave)
+        pool: list[int] = []
+        for oc in range(octaves):
+            for p in base_pitches:
+                if 0 <= p + 12 * oc <= 127:
+                    pool.append(p + 12 * oc)
+        if not pool:
+            continue
+
+        if pat == "up":
+            seq = pool
+        elif pat == "down":
+            seq = list(reversed(pool))
+        elif pat == "up_down":
+            seq = pool + list(reversed(pool[1:-1])) if len(pool) > 2 else pool
+        elif pat == "down_up":
+            rev = list(reversed(pool))
+            seq = rev + list(reversed(rev[1:-1])) if len(rev) > 2 else rev
+        elif pat == "broken":
+            # Musical broken chord: root, 5th, 3rd, top (interleaved)
+            seq = [pool[i] for i in range(0, len(pool), 2)] + [pool[i] for i in range(1, len(pool), 2)]
+        else:
+            seq = pool
+
+        c_start = start_beat_0 + c_i * chord_dur
+        steps = max(1, int(np.floor((chord_dur + 1e-6) / subdivision)))
+        for s_i in range(steps):
+            beat = c_start + s_i * subdivision
+            if beat >= c_start + chord_dur - 1e-6:
+                break
+            if pat == "random":
+                p = int(rng.choice(seq))
+            else:
+                p = seq[s_i % len(seq)]
+            # Accent beat 1 of each bar/chord slightly
+            accent = 6 if (s_i % max(1, int(round(beats_per_bar / subdivision))) == 0) else (-4 if s_i % 2 == 1 else 0)
+            vel = int(np.clip(velocity + accent, 1, 127))
+            dur = round(min(subdivision * gate, c_start + chord_dur - beat), 4)
+            if dur <= 0.005:
+                continue
+            out.append(
+                Note(
+                    id=f"{id_prefix}_{idx}",
+                    pitch=p,
+                    start_beat=round(beat, 4),
+                    duration_beats=dur,
+                    velocity=vel,
+                )
+            )
+            idx += 1
+    return out
+
+
+def vary_motif_notes(
+    notes: list[Note],
+    source_start_bar: int,
+    source_end_bar: int,
+    target_bar: int,
+    beats_per_bar: float = 4.0,
+    variation_type: str = "ending_change",
+    key: str = "C",
+    scale: str = "major",
+    octave_shift: int = 1,
+    seed: int = 42,
+    id_prefix: str = "var",
+) -> list[Note]:
+    """Create a musical variation of notes in [source_start_bar, source_end_bar] placed at target_bar."""
+    lo = (source_start_bar - 1) * beats_per_bar
+    hi = source_end_bar * beats_per_bar
+    shift = (target_bar - source_start_bar) * beats_per_bar
+    src = sorted([n for n in notes if lo <= n.start_beat < hi], key=lambda x: (x.start_beat, x.pitch))
+    if not src:
+        raise ValueError(f"No notes found in bars {source_start_bar}..{source_end_bar}")
+
+    scale_pcs = get_scale_pitch_classes(key, scale)
+    root_pc = NOTE_NAME_TO_SEMITONE[key.strip()]
+    vtype = variation_type.strip().lower()
+    valid = ("ending_change", "octave_shift", "rhythmic_variation", "invert", "embellish")
+    if vtype not in valid:
+        raise ValueError(f"Unknown variation_type '{variation_type}'. Available: {valid}")
+
+    rng = np.random.default_rng(seed)
+    out: list[Note] = []
+    idx = 0
+
+    if vtype == "octave_shift":
+        semi = int(octave_shift) * 12
+        for n in src:
+            npitch = n.pitch + semi
+            if npitch > 127:
+                npitch -= 12
+            elif npitch < 0:
+                npitch += 12
+            out.append(
+                n.model_copy(
+                    update={
+                        "id": f"{id_prefix}_{idx}",
+                        "pitch": int(np.clip(npitch, 0, 127)),
+                        "start_beat": round(n.start_beat + shift, 4),
+                    }
+                )
+            )
+            idx += 1
+        return out
+
+    if vtype == "invert":
+        pivot = src[0].pitch
+        for n in src:
+            inv = _snap_to_scale(pivot - (n.pitch - pivot), scale_pcs)
+            out.append(
+                n.model_copy(
+                    update={
+                        "id": f"{id_prefix}_{idx}",
+                        "pitch": inv,
+                        "start_beat": round(n.start_beat + shift, 4),
+                    }
+                )
+            )
+            idx += 1
+        return out
+
+    if vtype == "ending_change":
+        last_bar_lo = (source_end_bar - 1) * beats_per_bar
+        for i, n in enumerate(src):
+            new_pitch = n.pitch
+            new_sb = n.start_beat + shift
+            new_vel = n.velocity
+            if n.start_beat >= last_bar_lo:
+                if i == len(src) - 1:
+                    # Resolve final note cleanly to nearest tonic or 5th in scale
+                    octave_base = (n.pitch // 12) * 12
+                    candidates = [octave_base + root_pc, octave_base + root_pc - 12, octave_base + root_pc + 12]
+                    candidates = [c for c in candidates if 0 <= c <= 127]
+                    new_pitch = min(candidates, key=lambda c: abs(c - n.pitch)) if candidates else n.pitch
+                    new_vel = min(127, n.velocity + 6)
+                else:
+                    # Step up or down by one scale degree for melodic turnaround
+                    step_dir = 2 if (i % 2 == 0) else -2
+                    new_pitch = _snap_to_scale(n.pitch + step_dir, scale_pcs)
+            out.append(
+                n.model_copy(
+                    update={
+                        "id": f"{id_prefix}_{idx}",
+                        "pitch": new_pitch,
+                        "start_beat": round(new_sb, 4),
+                        "velocity": new_vel,
+                    }
+                )
+            )
+            idx += 1
+        return out
+
+    if vtype == "rhythmic_variation":
+        for i, n in enumerate(src):
+            new_sb = n.start_beat + shift
+            if n.duration_beats >= 1.0 and i % 2 == 1:
+                # Split sustained note into dotted + syncopated anticipation
+                d1 = round(n.duration_beats * 0.625, 4)
+                d2 = round(max(n.duration_beats - d1, 0.25), 4)
+                out.append(
+                    n.model_copy(
+                        update={
+                            "id": f"{id_prefix}_{idx}",
+                            "start_beat": round(new_sb, 4),
+                            "duration_beats": d1,
+                        }
+                    )
+                )
+                idx += 1
+                passing = _snap_to_scale(n.pitch + (2 if rng.random() > 0.4 else -2), scale_pcs)
+                out.append(
+                    n.model_copy(
+                        update={
+                            "id": f"{id_prefix}_{idx}",
+                            "pitch": passing,
+                            "start_beat": round(new_sb + d1, 4),
+                            "duration_beats": d2,
+                            "velocity": max(1, n.velocity - 10),
+                        }
+                    )
+                )
+                idx += 1
+            else:
+                out.append(
+                    n.model_copy(
+                        update={
+                            "id": f"{id_prefix}_{idx}",
+                            "start_beat": round(new_sb, 4),
+                        }
+                    )
+                )
+                idx += 1
+        return out
+
+    # embellish: add soft scale-locked passing notes in gaps >= 1.0 beat
+    for i, n in enumerate(src):
+        new_sb = n.start_beat + shift
+        out.append(
+            n.model_copy(
+                update={
+                    "id": f"{id_prefix}_{idx}",
+                    "start_beat": round(new_sb, 4),
+                }
+            )
+        )
+        idx += 1
+        if i + 1 < len(src):
+            gap = src[i + 1].start_beat - n.start_beat
+            if gap >= 1.0:
+                mid_pitch = _snap_to_scale(int(round(0.5 * (n.pitch + src[i + 1].pitch))), scale_pcs)
+                if mid_pitch == n.pitch:
+                    mid_pitch = _snap_to_scale(n.pitch + 2, scale_pcs)
+                pass_beat = new_sb + gap * 0.5
+                out.append(
+                    Note(
+                        id=f"{id_prefix}_{idx}",
+                        pitch=mid_pitch,
+                        start_beat=round(pass_beat, 4),
+                        duration_beats=round(min(gap * 0.45, 0.5), 4),
+                        velocity=max(1, n.velocity - 14),
+                    )
+                )
+                idx += 1
+    return out

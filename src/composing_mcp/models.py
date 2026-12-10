@@ -128,6 +128,11 @@ class SynthPatch(BaseModel):
     brightness: float = Field(default=0.5, ge=0.0, le=1.0)
     decay_time: float = Field(default=2.4, ge=0.1, le=10.0)
     mallet_hardness: float = Field(default=0.35, ge=0.0, le=1.0)
+    # Karplus-Strong physical modeling parameters (pluck / guitar / harp)
+    pluck_type: Literal["pluck", "guitar", "harp"] = "pluck"
+    pluck_position: float = Field(default=0.28, ge=0.05, le=0.5)
+    string_damping: float = Field(default=0.45, ge=0.05, le=0.95)
+    body_resonance: float = Field(default=0.35, ge=0.0, le=1.0)
     # Drum kit character
     drum_style: Literal["lofi", "pop", "electronic"] = "lofi"
     # Analog drift
@@ -155,8 +160,19 @@ class AutomationPoint(BaseModel):
 
 
 class AutomationCurve(BaseModel):
-    parameter: Literal["volume_db", "pan", "filter_cutoff", "reverb_wet"]
+    parameter: Literal[
+        "volume_db",
+        "pan",
+        "filter_cutoff",
+        "filter_resonance",
+        "reverb_wet",
+        "delay_wet",
+        "chorus_wet",
+        "saturation_mix",
+        "effect_mix",
+    ]
     interpolation: Literal["linear", "exponential"] = "linear"
+    effect_index: int | None = Field(default=None, ge=0)
     points: list[AutomationPoint] = Field(default_factory=list)
 
 
@@ -178,8 +194,13 @@ class Track(BaseModel):
 
 class MasterBusConfig(BaseModel):
     eq_bands: list[dict[str, Any]] = Field(default_factory=list)
+    glue_enabled: bool = True
     glue_threshold_db: float = Field(default=-10.0, ge=-40.0, le=0.0)
     glue_ratio: float = Field(default=2.0, ge=1.0, le=10.0)
+    glue_attack_ms: float = Field(default=15.0, ge=1.0, le=100.0)
+    glue_release_ms: float = Field(default=120.0, ge=20.0, le=1000.0)
+    glue_knee_db: float = Field(default=6.0, ge=0.0, le=18.0)
+    glue_makeup_db: float = Field(default=0.0, ge=-6.0, le=12.0)
     limiter_ceiling_dbtp: float = Field(default=-1.0, ge=-6.0, le=-0.1)
 
 
