@@ -1,0 +1,233 @@
+{
+  "project_id": "lofi_sketch",
+  "render_range": {
+    "start_bar": 1,
+    "end_bar": 12
+  },
+  "sample_rate": 44100,
+  "duration_sec": 36.622,
+  "cache": {
+    "hits": [],
+    "misses": [
+      "drums",
+      "bass",
+      "chords",
+      "melody"
+    ]
+  },
+  "loudness": {
+    "integrated_lufs": -18.95,
+    "lra_lu": 9.01,
+    "rms_db": -21.98,
+    "sample_peak_dbfs": -2.68,
+    "true_peak_dbtp": -2.66,
+    "crest_factor_db": 19.3,
+    "pre_limiter_peak_dbfs": -2.68,
+    "limiter_max_gr_db": -0.0
+  },
+  "clipping": {
+    "clipped_samples": 0,
+    "regions": []
+  },
+  "stereo": {
+    "width": 0.295,
+    "phase_correlation": 0.701,
+    "mono_compatibility_warning": false
+  },
+  "frequency_bands_7": {
+    "Sub": {
+      "ratio_pct": 12.26,
+      "energy_db": -31.81
+    },
+    "Bass": {
+      "ratio_pct": 46.19,
+      "energy_db": -26.05
+    },
+    "Low-Mid": {
+      "ratio_pct": 7.02,
+      "energy_db": -34.23
+    },
+    "Mid": {
+      "ratio_pct": 29.31,
+      "energy_db": -28.03
+    },
+    "High-Mid": {
+      "ratio_pct": 4.49,
+      "energy_db": -36.18
+    },
+    "Presence": {
+      "ratio_pct": 0.36,
+      "energy_db": -47.09
+    },
+    "Air": {
+      "ratio_pct": 0.37,
+      "energy_db": -47.0
+    }
+  },
+  "track_frequency_bands_db": {
+    "drums": {
+      "Sub": -31.98,
+      "Bass": -26.4,
+      "Low-Mid": -44.93,
+      "Mid": -43.96,
+      "High-Mid": -44.08,
+      "Presence": -49.57,
+      "Air": -47.03
+    },
+    "bass": {
+      "Sub": -39.08,
+      "Bass": -35.98,
+      "Low-Mid": -50.87,
+      "Mid": -63.28,
+      "High-Mid": -98.64,
+      "Presence": -108.95,
+      "Air": -111.93
+    },
+    "chords": {
+      "Sub": -110.93,
+      "Bass": -42.57,
+      "Low-Mid": -35.1,
+      "Mid": -32.19,
+      "High-Mid": -52.41,
+      "Presence": -58.98,
+      "Air": -79.77
+    },
+    "melody": {
+      "Sub": -112.94,
+      "Bass": -104.5,
+      "Low-Mid": -45.86,
+      "Mid": -30.32,
+      "High-Mid": -37.07,
+      "Presence": -51.48,
+      "Air": -71.39
+    }
+  },
+  "masking_warnings": [
+    {
+      "track_a": "chords",
+      "track_b": "melody",
+      "band": "Mid",
+      "center_hz": 1000,
+      "severity": "high",
+      "track_a_pct": 61.94,
+      "track_b_pct": 80.2,
+      "suggestion": "Carve -2.5 to -4 dB peaking EQ around 1000Hz on the supporting track or widen stereo panning between 'chords' and 'melody'."
+    }
+  ],
+  "energy_curve_by_bar": [
+    {
+      "bar": 1,
+      "lufs": -31.8,
+      "rms_db": -34.07
+    },
+    {
+      "bar": 2,
+      "lufs": -31.83,
+      "rms_db": -34.07
+    },
+    {
+      "bar": 3,
+      "lufs": -24.71,
+      "rms_db": -25.95
+    },
+    {
+      "bar": 4,
+      "lufs": -24.69,
+      "rms_db": -25.79
+    },
+    {
+      "bar": 5,
+      "lufs": -18.95,
+      "rms_db": -21.1
+    },
+    {
+      "bar": 6,
+      "lufs": -19.99,
+      "rms_db": -21.93
+    },
+    {
+      "bar": 7,
+      "lufs": -19.53,
+      "rms_db": -21.43
+    },
+    {
+      "bar": 8,
+      "lufs": -18.75,
+      "rms_db": -20.9
+    },
+    {
+      "bar": 9,
+      "lufs": -17.31,
+      "rms_db": -19.62
+    },
+    {
+      "bar": 10,
+      "lufs": -17.09,
+      "rms_db": -19.38
+    },
+    {
+      "bar": 11,
+      "lufs": -17.85,
+      "rms_db": -20.04
+    },
+    {
+      "bar": 12,
+      "lufs": -17.27,
+      "rms_db": -19.49
+    }
+  ],
+  "musicality": {
+    "scale_violations_count": 0,
+    "scale_violations": [],
+    "constraint_violations_count": 0,
+    "constraint_violations": {},
+    "pitch_range_overlaps": [
+      {
+        "track_a": "chords",
+        "track_b": "melody",
+        "overlap_semitones": 11,
+        "overlap_range": "Ab4-G5"
+      }
+    ],
+    "repetition_warnings": [],
+    "melody_contour": {
+      "melody": {
+        "note_count": 27,
+        "pitch_span_semitones": 14,
+        "lowest_note": "Ab4",
+        "highest_note": "Bb5",
+        "flat_ratio": 0.0,
+        "stepwise_ratio": 0.846,
+        "large_leap_ratio": 0.0,
+        "assessment": "balanced contour"
+      }
+    },
+    "section_contrast": [
+      {
+        "name": "Intro",
+        "start_bar": 1,
+        "end_bar": 4,
+        "mean_lufs": -28.26,
+        "mean_notes_per_bar": 9.0
+      },
+      {
+        "name": "Groove A",
+        "start_bar": 5,
+        "end_bar": 8,
+        "mean_lufs": -19.3,
+        "mean_notes_per_bar": 32.5
+      },
+      {
+        "name": "Chorus B",
+        "start_bar": 9,
+        "end_bar": 12,
+        "mean_lufs": -17.38,
+        "mean_notes_per_bar": 34.5
+      }
+    ],
+    "section_contrast_warnings": []
+  },
+  "warnings_summary": [
+    "Masking (high): chords vs melody in Mid (1000Hz)."
+  ]
+}

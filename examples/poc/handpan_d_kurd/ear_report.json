@@ -1,0 +1,220 @@
+{
+  "project_id": "handpan_d_kurd",
+  "render_range": {
+    "start_bar": 1,
+    "end_bar": 16
+  },
+  "sample_rate": 44100,
+  "duration_sec": 50.731,
+  "cache": {
+    "hits": [],
+    "misses": [
+      "handpan"
+    ]
+  },
+  "loudness": {
+    "integrated_lufs": -13.29,
+    "lra_lu": 7.52,
+    "rms_db": -15.59,
+    "sample_peak_dbfs": -1.01,
+    "true_peak_dbtp": -1.0,
+    "crest_factor_db": 14.58,
+    "pre_limiter_peak_dbfs": -0.33,
+    "limiter_max_gr_db": 0.68
+  },
+  "clipping": {
+    "clipped_samples": 0,
+    "regions": []
+  },
+  "stereo": {
+    "width": 0.34,
+    "phase_correlation": 0.583,
+    "mono_compatibility_warning": false
+  },
+  "frequency_bands_7": {
+    "Sub": {
+      "ratio_pct": 0.0,
+      "energy_db": -78.2
+    },
+    "Bass": {
+      "ratio_pct": 29.42,
+      "energy_db": -21.92
+    },
+    "Low-Mid": {
+      "ratio_pct": 67.86,
+      "energy_db": -18.29
+    },
+    "Mid": {
+      "ratio_pct": 2.71,
+      "energy_db": -32.27
+    },
+    "High-Mid": {
+      "ratio_pct": 0.0,
+      "energy_db": -68.46
+    },
+    "Presence": {
+      "ratio_pct": 0.0,
+      "energy_db": -90.85
+    },
+    "Air": {
+      "ratio_pct": 0.0,
+      "energy_db": -104.92
+    }
+  },
+  "track_frequency_bands_db": {
+    "handpan": {
+      "Sub": -78.02,
+      "Bass": -21.84,
+      "Low-Mid": -18.22,
+      "Mid": -32.25,
+      "High-Mid": -68.41,
+      "Presence": -91.22,
+      "Air": -107.06
+    }
+  },
+  "masking_warnings": [],
+  "energy_curve_by_bar": [
+    {
+      "bar": 1,
+      "lufs": -16.99,
+      "rms_db": -18.93
+    },
+    {
+      "bar": 2,
+      "lufs": -15.21,
+      "rms_db": -17.23
+    },
+    {
+      "bar": 3,
+      "lufs": -15.51,
+      "rms_db": -17.7
+    },
+    {
+      "bar": 4,
+      "lufs": -15.86,
+      "rms_db": -18.06
+    },
+    {
+      "bar": 5,
+      "lufs": -12.15,
+      "rms_db": -14.23
+    },
+    {
+      "bar": 6,
+      "lufs": -11.64,
+      "rms_db": -13.85
+    },
+    {
+      "bar": 7,
+      "lufs": -12.66,
+      "rms_db": -14.89
+    },
+    {
+      "bar": 8,
+      "lufs": -12.48,
+      "rms_db": -14.67
+    },
+    {
+      "bar": 9,
+      "lufs": -10.51,
+      "rms_db": -12.67
+    },
+    {
+      "bar": 10,
+      "lufs": -10.95,
+      "rms_db": -13.18
+    },
+    {
+      "bar": 11,
+      "lufs": -11.86,
+      "rms_db": -14.11
+    },
+    {
+      "bar": 12,
+      "lufs": -11.61,
+      "rms_db": -13.81
+    },
+    {
+      "bar": 13,
+      "lufs": -13.53,
+      "rms_db": -15.6
+    },
+    {
+      "bar": 14,
+      "lufs": -17.19,
+      "rms_db": -19.34
+    },
+    {
+      "bar": 15,
+      "lufs": -17.45,
+      "rms_db": -19.58
+    },
+    {
+      "bar": 16,
+      "lufs": -17.55,
+      "rms_db": -19.44
+    }
+  ],
+  "musicality": {
+    "scale_violations_count": 0,
+    "scale_violations": [],
+    "constraint_violations_count": 0,
+    "constraint_violations": {},
+    "pitch_range_overlaps": [],
+    "repetition_warnings": [],
+    "melody_contour": {
+      "handpan": {
+        "note_count": 87,
+        "pitch_span_semitones": 19,
+        "lowest_note": "D3",
+        "highest_note": "A4",
+        "flat_ratio": 0.0,
+        "stepwise_ratio": 0.535,
+        "large_leap_ratio": 0.256,
+        "assessment": "balanced contour"
+      }
+    },
+    "section_contrast": [
+      {
+        "name": "Intro",
+        "start_bar": 1,
+        "end_bar": 4,
+        "mean_lufs": -15.89,
+        "mean_notes_per_bar": 4.25
+      },
+      {
+        "name": "Theme A",
+        "start_bar": 5,
+        "end_bar": 8,
+        "mean_lufs": -12.23,
+        "mean_notes_per_bar": 7.0
+      },
+      {
+        "name": "Peak",
+        "start_bar": 9,
+        "end_bar": 12,
+        "mean_lufs": -11.23,
+        "mean_notes_per_bar": 7.75
+      },
+      {
+        "name": "Outro",
+        "start_bar": 13,
+        "end_bar": 16,
+        "mean_lufs": -16.43,
+        "mean_notes_per_bar": 2.75
+      }
+    ],
+    "section_contrast_warnings": [
+      {
+        "from_section": "Theme A",
+        "to_section": "Peak",
+        "lufs_diff_db": 1.0,
+        "density_diff_pct": 10.7,
+        "message": "Low contrast between 'Theme A' and 'Peak' (ΔLUFS=1.00 dB, Δdensity=10.7%). Vary instrumentation, register, or dynamics."
+      }
+    ]
+  },
+  "warnings_summary": [
+    "Low contrast between 'Theme A' and 'Peak' (ΔLUFS=1.00 dB, Δdensity=10.7%). Vary instrumentation, register, or dynamics."
+  ]
+}

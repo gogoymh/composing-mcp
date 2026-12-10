@@ -1,0 +1,939 @@
+{
+  "id": "handpan_d_kurd",
+  "name": "D Kurd 9 Handpan Solo",
+  "bpm": 78.0,
+  "time_signature": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "key": "D",
+  "scale": "minor",
+  "length_bars": 16,
+  "seed": 2026,
+  "sections": [
+    {
+      "name": "Intro",
+      "start_bar": 1,
+      "end_bar": 4
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 5,
+      "end_bar": 8
+    },
+    {
+      "name": "Peak",
+      "start_bar": 9,
+      "end_bar": 12
+    },
+    {
+      "name": "Outro",
+      "start_bar": 13,
+      "end_bar": 16
+    }
+  ],
+  "tracks": [
+    {
+      "id": "handpan",
+      "name": "Handpan D Kurd 9",
+      "role": "solo",
+      "preset": "handpan",
+      "patch": {
+        "engine": "resonant",
+        "waveform": "saw",
+        "pulse_width": 0.5,
+        "unison": 1,
+        "detune_cents": 8.0,
+        "sub_osc_level": 0.0,
+        "noise_level": 0.0,
+        "amp_env": {
+          "attack": 0.004,
+          "decay": 2.6,
+          "sustain": 0.02,
+          "release": 0.8
+        },
+        "filter_type": "lowpass",
+        "filter_cutoff": 4600.0,
+        "filter_resonance": 0.7,
+        "filter_env_amount": 0.0,
+        "filter_env": {
+          "attack": 0.01,
+          "decay": 0.25,
+          "sustain": 0.2,
+          "release": 0.2
+        },
+        "velocity_to_filter": 0.55,
+        "lfo_rate_hz": 0.0,
+        "lfo_depth": 0.0,
+        "lfo_target": "pitch",
+        "fm_ratio": 2.0,
+        "fm_index": 2.5,
+        "fm_env_decay": 0.4,
+        "fm_ratio2": 0.0,
+        "fm_index2": 0.0,
+        "resonant_type": "handpan",
+        "brightness": 0.48,
+        "decay_time": 2.8,
+        "mallet_hardness": 0.3,
+        "drum_style": "lofi",
+        "analog_drift": 0.001,
+        "gain_db": 0.0
+      },
+      "volume_db": -1.5,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "n_4847a6_0",
+          "pitch": 50,
+          "start_beat": 0.0,
+          "duration_beats": 2.0,
+          "velocity": 74,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_4721c6_1",
+          "pitch": 57,
+          "start_beat": 1.5126,
+          "duration_beats": 1.5,
+          "velocity": 70,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_88b3ff_2",
+          "pitch": 62,
+          "start_beat": 2.5102,
+          "duration_beats": 1.5,
+          "velocity": 74,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_bbb666_3",
+          "pitch": 50,
+          "start_beat": 4.007,
+          "duration_beats": 1.5,
+          "velocity": 78,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_e58b6e_4",
+          "pitch": 60,
+          "start_beat": 5.0097,
+          "duration_beats": 1.0,
+          "velocity": 70,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_dff141_5",
+          "pitch": 65,
+          "start_beat": 6.0037,
+          "duration_beats": 1.5,
+          "velocity": 70,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_145d69_6",
+          "pitch": 64,
+          "start_beat": 6.9952,
+          "duration_beats": 1.0,
+          "velocity": 58,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_6da411_7",
+          "pitch": 58,
+          "start_beat": 8.0101,
+          "duration_beats": 2.0,
+          "velocity": 86,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_3894ab_8",
+          "pitch": 62,
+          "start_beat": 9.0033,
+          "duration_beats": 1.0,
+          "velocity": 72,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_7d8b3b_9",
+          "pitch": 65,
+          "start_beat": 10.0004,
+          "duration_beats": 1.5,
+          "velocity": 78,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_8d0cb0_10",
+          "pitch": 62,
+          "start_beat": 11.5212,
+          "duration_beats": 0.75,
+          "velocity": 62,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_afe896_11",
+          "pitch": 60,
+          "start_beat": 11.9961,
+          "duration_beats": 1.5,
+          "velocity": 76,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_02f297_12",
+          "pitch": 64,
+          "start_beat": 12.9947,
+          "duration_beats": 1.0,
+          "velocity": 66,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_3685d6_13",
+          "pitch": 67,
+          "start_beat": 14.0006,
+          "duration_beats": 1.25,
+          "velocity": 74,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_f5dede_14",
+          "pitch": 57,
+          "start_beat": 14.9983,
+          "duration_beats": 1.0,
+          "velocity": 64,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_aee9f9_15",
+          "pitch": 50,
+          "start_beat": 15.9883,
+          "duration_beats": 1.5,
+          "velocity": 94,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_a06c48_16",
+          "pitch": 65,
+          "start_beat": 15.9883,
+          "duration_beats": 1.5,
+          "velocity": 86,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_5d4859_17",
+          "pitch": 57,
+          "start_beat": 16.7468,
+          "duration_beats": 0.75,
+          "velocity": 63,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_fa41a3_18",
+          "pitch": 62,
+          "start_beat": 17.506,
+          "duration_beats": 1.0,
+          "velocity": 82,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_4e5fda_19",
+          "pitch": 64,
+          "start_beat": 17.9984,
+          "duration_beats": 0.75,
+          "velocity": 78,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_ad6b85_20",
+          "pitch": 65,
+          "start_beat": 18.5085,
+          "duration_beats": 1.0,
+          "velocity": 94,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_99d39f_21",
+          "pitch": 60,
+          "start_beat": 19.259,
+          "duration_beats": 0.75,
+          "velocity": 70,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_a385b8_22",
+          "pitch": 58,
+          "start_beat": 20.0071,
+          "duration_beats": 1.5,
+          "velocity": 87,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_76ed7e_23",
+          "pitch": 62,
+          "start_beat": 20.0071,
+          "duration_beats": 1.5,
+          "velocity": 80,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_d4529d_24",
+          "pitch": 65,
+          "start_beat": 20.7463,
+          "duration_beats": 0.75,
+          "velocity": 75,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_d51c38_25",
+          "pitch": 67,
+          "start_beat": 21.5149,
+          "duration_beats": 1.0,
+          "velocity": 91,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_b6846a_26",
+          "pitch": 65,
+          "start_beat": 22.2484,
+          "duration_beats": 0.75,
+          "velocity": 74,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_750c4b_27",
+          "pitch": 64,
+          "start_beat": 22.9957,
+          "duration_beats": 1.0,
+          "velocity": 84,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_48f5fe_28",
+          "pitch": 62,
+          "start_beat": 23.518,
+          "duration_beats": 0.75,
+          "velocity": 63,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_8dd76a_29",
+          "pitch": 60,
+          "start_beat": 23.9943,
+          "duration_beats": 1.5,
+          "velocity": 88,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_6be368_30",
+          "pitch": 67,
+          "start_beat": 23.9943,
+          "duration_beats": 1.5,
+          "velocity": 80,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_cada00_31",
+          "pitch": 64,
+          "start_beat": 24.9935,
+          "duration_beats": 0.75,
+          "velocity": 77,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_c517cf_32",
+          "pitch": 60,
+          "start_beat": 25.5132,
+          "duration_beats": 0.75,
+          "velocity": 74,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_56ce1f_33",
+          "pitch": 62,
+          "start_beat": 25.9925,
+          "duration_beats": 1.0,
+          "velocity": 83,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_4521d7_34",
+          "pitch": 64,
+          "start_beat": 26.5189,
+          "duration_beats": 0.75,
+          "velocity": 81,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_d15359_35",
+          "pitch": 67,
+          "start_beat": 27.0029,
+          "duration_beats": 1.0,
+          "velocity": 85,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_ad06f7_36",
+          "pitch": 57,
+          "start_beat": 27.9969,
+          "duration_beats": 1.5,
+          "velocity": 85,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_219e31_37",
+          "pitch": 64,
+          "start_beat": 27.9969,
+          "duration_beats": 1.5,
+          "velocity": 85,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_21068c_38",
+          "pitch": 60,
+          "start_beat": 28.9999,
+          "duration_beats": 0.75,
+          "velocity": 78,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_7ab9cc_39",
+          "pitch": 62,
+          "start_beat": 29.5176,
+          "duration_beats": 1.0,
+          "velocity": 74,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_5d626b_40",
+          "pitch": 65,
+          "start_beat": 30.5152,
+          "duration_beats": 0.75,
+          "velocity": 88,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_04a0a9_41",
+          "pitch": 67,
+          "start_beat": 30.988,
+          "duration_beats": 0.75,
+          "velocity": 83,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_214c51_42",
+          "pitch": 69,
+          "start_beat": 31.5204,
+          "duration_beats": 1.0,
+          "velocity": 92,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_df8231_43",
+          "pitch": 50,
+          "start_beat": 31.9958,
+          "duration_beats": 1.5,
+          "velocity": 106,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_ebee1b_44",
+          "pitch": 69,
+          "start_beat": 31.9958,
+          "duration_beats": 1.5,
+          "velocity": 98,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_bb4789_45",
+          "pitch": 65,
+          "start_beat": 32.5036,
+          "duration_beats": 0.5,
+          "velocity": 75,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_816120_46",
+          "pitch": 67,
+          "start_beat": 33.0097,
+          "duration_beats": 0.75,
+          "velocity": 88,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_7552c2_47",
+          "pitch": 69,
+          "start_beat": 33.5027,
+          "duration_beats": 1.0,
+          "velocity": 101,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_1e6ce8_48",
+          "pitch": 65,
+          "start_beat": 34.2466,
+          "duration_beats": 0.75,
+          "velocity": 86,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_359dd2_49",
+          "pitch": 62,
+          "start_beat": 34.7455,
+          "duration_beats": 0.75,
+          "velocity": 86,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_a45521_50",
+          "pitch": 64,
+          "start_beat": 35.2516,
+          "duration_beats": 0.75,
+          "velocity": 85,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_a97e67_51",
+          "pitch": 58,
+          "start_beat": 36.0066,
+          "duration_beats": 1.5,
+          "velocity": 96,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_70d541_52",
+          "pitch": 65,
+          "start_beat": 36.0066,
+          "duration_beats": 1.5,
+          "velocity": 90,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_69ac13_53",
+          "pitch": 62,
+          "start_beat": 36.7593,
+          "duration_beats": 0.5,
+          "velocity": 80,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_98f0d1_54",
+          "pitch": 67,
+          "start_beat": 37.2529,
+          "duration_beats": 0.75,
+          "velocity": 86,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_a1bfa3_55",
+          "pitch": 69,
+          "start_beat": 38.0107,
+          "duration_beats": 1.0,
+          "velocity": 97,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_7b5965_56",
+          "pitch": 67,
+          "start_beat": 38.5019,
+          "duration_beats": 0.75,
+          "velocity": 87,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_968c19_57",
+          "pitch": 65,
+          "start_beat": 38.9948,
+          "duration_beats": 0.75,
+          "velocity": 83,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_87f046_58",
+          "pitch": 64,
+          "start_beat": 39.5175,
+          "duration_beats": 0.75,
+          "velocity": 76,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_5c429a_59",
+          "pitch": 60,
+          "start_beat": 39.9902,
+          "duration_beats": 1.5,
+          "velocity": 99,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_f31bd3_60",
+          "pitch": 67,
+          "start_beat": 39.9902,
+          "duration_beats": 1.5,
+          "velocity": 90,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_75fb75_61",
+          "pitch": 64,
+          "start_beat": 40.5158,
+          "duration_beats": 0.5,
+          "velocity": 69,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_e71512_62",
+          "pitch": 65,
+          "start_beat": 40.9998,
+          "duration_beats": 0.75,
+          "velocity": 90,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_00f87f_63",
+          "pitch": 67,
+          "start_beat": 41.5149,
+          "duration_beats": 0.75,
+          "velocity": 94,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_2ec211_64",
+          "pitch": 69,
+          "start_beat": 42.0094,
+          "duration_beats": 1.25,
+          "velocity": 103,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_a8e547_65",
+          "pitch": 67,
+          "start_beat": 42.9925,
+          "duration_beats": 0.75,
+          "velocity": 92,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_5084a5_66",
+          "pitch": 64,
+          "start_beat": 43.5239,
+          "duration_beats": 0.75,
+          "velocity": 78,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_ac1bb5_67",
+          "pitch": 57,
+          "start_beat": 44.0033,
+          "duration_beats": 1.5,
+          "velocity": 102,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_e53d4c_68",
+          "pitch": 69,
+          "start_beat": 44.0033,
+          "duration_beats": 1.5,
+          "velocity": 85,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_c1086a_69",
+          "pitch": 67,
+          "start_beat": 45.0011,
+          "duration_beats": 0.75,
+          "velocity": 82,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_813bb7_70",
+          "pitch": 65,
+          "start_beat": 45.5234,
+          "duration_beats": 0.75,
+          "velocity": 80,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_dad096_71",
+          "pitch": 64,
+          "start_beat": 46.0024,
+          "duration_beats": 1.0,
+          "velocity": 75,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_822125_72",
+          "pitch": 62,
+          "start_beat": 46.7575,
+          "duration_beats": 0.75,
+          "velocity": 78,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_c86e10_73",
+          "pitch": 60,
+          "start_beat": 47.5161,
+          "duration_beats": 0.75,
+          "velocity": 65,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_1ca0bf_74",
+          "pitch": 50,
+          "start_beat": 47.9977,
+          "duration_beats": 1.5,
+          "velocity": 84,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_c48229_75",
+          "pitch": 65,
+          "start_beat": 47.9977,
+          "duration_beats": 1.5,
+          "velocity": 82,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_569365_76",
+          "pitch": 57,
+          "start_beat": 48.9896,
+          "duration_beats": 1.0,
+          "velocity": 65,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_b4f4e7_77",
+          "pitch": 62,
+          "start_beat": 50.0086,
+          "duration_beats": 1.25,
+          "velocity": 71,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_6a5577_78",
+          "pitch": 64,
+          "start_beat": 51.0031,
+          "duration_beats": 1.0,
+          "velocity": 71,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_0b03ab_79",
+          "pitch": 58,
+          "start_beat": 52.0037,
+          "duration_beats": 1.75,
+          "velocity": 76,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_973410_80",
+          "pitch": 62,
+          "start_beat": 53.2461,
+          "duration_beats": 1.25,
+          "velocity": 75,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_9fa654_81",
+          "pitch": 60,
+          "start_beat": 54.5044,
+          "duration_beats": 1.5,
+          "velocity": 77,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_78dd95_82",
+          "pitch": 57,
+          "start_beat": 55.9947,
+          "duration_beats": 2.0,
+          "velocity": 76,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_b34e77_83",
+          "pitch": 64,
+          "start_beat": 56.99,
+          "duration_beats": 1.5,
+          "velocity": 62,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        },
+        {
+          "id": "n_c39cab_84",
+          "pitch": 62,
+          "start_beat": 58.5147,
+          "duration_beats": 1.5,
+          "velocity": 63,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_7af685_85",
+          "pitch": 50,
+          "start_beat": 60.0004,
+          "duration_beats": 4.0,
+          "velocity": 83,
+          "pitch_bend": 0.0,
+          "hand": "L"
+        },
+        {
+          "id": "n_ef1c51_86",
+          "pitch": 62,
+          "start_beat": 60.0004,
+          "duration_beats": 4.0,
+          "velocity": 75,
+          "pitch_bend": 0.0,
+          "hand": "R"
+        }
+      ],
+      "effects": [
+        {
+          "type": "eq",
+          "enabled": true,
+          "params": {
+            "bands": [
+              {
+                "type": "highpass",
+                "freq": 75.0,
+                "q": 0.707
+              },
+              {
+                "type": "peaking",
+                "freq": 320.0,
+                "gain_db": -1.5,
+                "q": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "type": "reverb",
+          "enabled": true,
+          "params": {
+            "decay": 2.3,
+            "damping": 0.52,
+            "mix": 0.26
+          }
+        }
+      ],
+      "automations": [],
+      "constraints": {
+        "allowed_notes": [
+          50,
+          57,
+          58,
+          60,
+          62,
+          64,
+          65,
+          67,
+          69
+        ],
+        "allowed_note_labels": {
+          "50": "D",
+          "57": "1",
+          "58": "2",
+          "60": "3",
+          "62": "4",
+          "64": "5",
+          "65": "6",
+          "67": "7",
+          "69": "8"
+        },
+        "constraint_mode": "reject",
+        "max_simultaneous_notes": 2,
+        "min_strike_interval_beats": 0.125
+      }
+    }
+  ],
+  "master": {
+    "eq_bands": [],
+    "glue_threshold_db": -10.0,
+    "glue_ratio": 2.0,
+    "limiter_ceiling_dbtp": -1.0
+  },
+  "project_constraints": null,
+  "workspace_dir": "/Users/minhyeong/preconquer/worktrees/composing-mcp/.pool/1/examples/poc/handpan_d_kurd"
+}

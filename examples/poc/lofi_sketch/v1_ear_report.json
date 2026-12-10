@@ -1,0 +1,296 @@
+{
+  "project_id": "lofi_sketch",
+  "render_range": {
+    "start_bar": 1,
+    "end_bar": 12
+  },
+  "sample_rate": 44100,
+  "duration_sec": 36.622,
+  "cache": {
+    "hits": [],
+    "misses": [
+      "drums",
+      "bass",
+      "chords",
+      "melody"
+    ]
+  },
+  "loudness": {
+    "integrated_lufs": -13.64,
+    "lra_lu": 4.88,
+    "rms_db": -15.45,
+    "sample_peak_dbfs": -1.01,
+    "true_peak_dbtp": -0.9,
+    "crest_factor_db": 14.44,
+    "pre_limiter_peak_dbfs": 1.74,
+    "limiter_max_gr_db": 2.75
+  },
+  "clipping": {
+    "clipped_samples": 0,
+    "regions": []
+  },
+  "stereo": {
+    "width": 0.32,
+    "phase_correlation": 0.638,
+    "mono_compatibility_warning": false
+  },
+  "frequency_bands_7": {
+    "Sub": {
+      "ratio_pct": 12.87,
+      "energy_db": -25.25
+    },
+    "Bass": {
+      "ratio_pct": 52.99,
+      "energy_db": -19.1
+    },
+    "Low-Mid": {
+      "ratio_pct": 24.09,
+      "energy_db": -22.52
+    },
+    "Mid": {
+      "ratio_pct": 8.53,
+      "energy_db": -27.03
+    },
+    "High-Mid": {
+      "ratio_pct": 1.1,
+      "energy_db": -35.92
+    },
+    "Presence": {
+      "ratio_pct": 0.17,
+      "energy_db": -43.92
+    },
+    "Air": {
+      "ratio_pct": 0.24,
+      "energy_db": -42.54
+    }
+  },
+  "track_frequency_bands_db": {
+    "drums": {
+      "Sub": -25.45,
+      "Bass": -21.4,
+      "Low-Mid": -40.43,
+      "Mid": -39.21,
+      "High-Mid": -39.24,
+      "Presence": -44.91,
+      "Air": -42.55
+    },
+    "bass": {
+      "Sub": -31.62,
+      "Bass": -26.99,
+      "Low-Mid": -34.55,
+      "Mid": -35.5,
+      "High-Mid": -61.82,
+      "Presence": -78.78,
+      "Air": -97.46
+    },
+    "chords": {
+      "Sub": -75.56,
+      "Bass": -24.34,
+      "Low-Mid": -24.75,
+      "Mid": -29.5,
+      "High-Mid": -44.86,
+      "Presence": -55.24,
+      "Air": -98.29
+    },
+    "melody": {
+      "Sub": -62.43,
+      "Bass": -44.24,
+      "Low-Mid": -27.75,
+      "Mid": -33.36,
+      "High-Mid": -39.82,
+      "Presence": -52.83,
+      "Air": -72.69
+    }
+  },
+  "masking_warnings": [
+    {
+      "track_a": "drums",
+      "track_b": "bass",
+      "band": "Sub",
+      "center_hz": 35,
+      "severity": "medium",
+      "track_a_pct": 27.13,
+      "track_b_pct": 20.74,
+      "suggestion": "Apply highpass filter (~100Hz) on non-bass track or add sidechain compression between 'drums' and 'bass' around 35Hz."
+    },
+    {
+      "track_a": "drums",
+      "track_b": "bass",
+      "band": "Bass",
+      "center_hz": 122,
+      "severity": "medium",
+      "track_a_pct": 68.89,
+      "track_b_pct": 60.22,
+      "suggestion": "Apply highpass filter (~100Hz) on non-bass track or add sidechain compression between 'drums' and 'bass' around 122Hz."
+    },
+    {
+      "track_a": "drums",
+      "track_b": "chords",
+      "band": "Bass",
+      "center_hz": 122,
+      "severity": "high",
+      "track_a_pct": 68.89,
+      "track_b_pct": 44.98,
+      "suggestion": "Apply highpass filter (~100Hz) on non-bass track or add sidechain compression between 'drums' and 'chords' around 122Hz."
+    },
+    {
+      "track_a": "bass",
+      "track_b": "chords",
+      "band": "Bass",
+      "center_hz": 122,
+      "severity": "high",
+      "track_a_pct": 60.22,
+      "track_b_pct": 44.98,
+      "suggestion": "Apply highpass filter (~100Hz) on non-bass track or add sidechain compression between 'bass' and 'chords' around 122Hz."
+    },
+    {
+      "track_a": "chords",
+      "track_b": "melody",
+      "band": "Low-Mid",
+      "center_hz": 354,
+      "severity": "high",
+      "track_a_pct": 40.89,
+      "track_b_pct": 73.38,
+      "suggestion": "Carve -2.5 to -4 dB peaking EQ around 354Hz on the supporting track or widen stereo panning between 'chords' and 'melody'."
+    }
+  ],
+  "energy_curve_by_bar": [
+    {
+      "bar": 1,
+      "lufs": -13.69,
+      "rms_db": -15.35
+    },
+    {
+      "bar": 2,
+      "lufs": -13.76,
+      "rms_db": -15.37
+    },
+    {
+      "bar": 3,
+      "lufs": -13.53,
+      "rms_db": -15.28
+    },
+    {
+      "bar": 4,
+      "lufs": -13.33,
+      "rms_db": -14.98
+    },
+    {
+      "bar": 5,
+      "lufs": -13.66,
+      "rms_db": -15.31
+    },
+    {
+      "bar": 6,
+      "lufs": -13.71,
+      "rms_db": -15.32
+    },
+    {
+      "bar": 7,
+      "lufs": -13.61,
+      "rms_db": -15.37
+    },
+    {
+      "bar": 8,
+      "lufs": -13.54,
+      "rms_db": -15.2
+    },
+    {
+      "bar": 9,
+      "lufs": -13.56,
+      "rms_db": -15.25
+    },
+    {
+      "bar": 10,
+      "lufs": -13.81,
+      "rms_db": -15.42
+    },
+    {
+      "bar": 11,
+      "lufs": -13.46,
+      "rms_db": -15.23
+    },
+    {
+      "bar": 12,
+      "lufs": -13.52,
+      "rms_db": -15.17
+    }
+  ],
+  "musicality": {
+    "scale_violations_count": 0,
+    "scale_violations": [],
+    "constraint_violations_count": 0,
+    "constraint_violations": {},
+    "pitch_range_overlaps": [],
+    "repetition_warnings": [
+      {
+        "track_id": "melody",
+        "start_bar": 1,
+        "end_bar": 12,
+        "identical_bars": 12,
+        "message": "Track 'melody' repeats the exact same pattern for 12 bars (1-12). Add rhythmic/melodic variation."
+      }
+    ],
+    "melody_contour": {
+      "melody": {
+        "note_count": 36,
+        "pitch_span_semitones": 5,
+        "lowest_note": "C4",
+        "highest_note": "F4",
+        "flat_ratio": 0.0,
+        "stepwise_ratio": 0.686,
+        "large_leap_ratio": 0.0,
+        "assessment": "balanced contour"
+      }
+    },
+    "section_contrast": [
+      {
+        "name": "Intro",
+        "start_bar": 1,
+        "end_bar": 4,
+        "mean_lufs": -13.58,
+        "mean_notes_per_bar": 22.75
+      },
+      {
+        "name": "Groove A",
+        "start_bar": 5,
+        "end_bar": 8,
+        "mean_lufs": -13.63,
+        "mean_notes_per_bar": 22.75
+      },
+      {
+        "name": "Chorus B",
+        "start_bar": 9,
+        "end_bar": 12,
+        "mean_lufs": -13.59,
+        "mean_notes_per_bar": 22.75
+      }
+    ],
+    "section_contrast_warnings": [
+      {
+        "from_section": "Intro",
+        "to_section": "Groove A",
+        "lufs_diff_db": 0.05,
+        "density_diff_pct": 0.0,
+        "message": "Low contrast between 'Intro' and 'Groove A' (ΔLUFS=0.05 dB, Δdensity=0.0%). Vary instrumentation, register, or dynamics."
+      },
+      {
+        "from_section": "Groove A",
+        "to_section": "Chorus B",
+        "lufs_diff_db": 0.04,
+        "density_diff_pct": 0.0,
+        "message": "Low contrast between 'Groove A' and 'Chorus B' (ΔLUFS=0.04 dB, Δdensity=0.0%). Vary instrumentation, register, or dynamics."
+      }
+    ]
+  },
+  "warnings_summary": [
+    "Masking (medium): drums vs bass in Sub (35Hz).",
+    "Masking (medium): drums vs bass in Bass (122Hz).",
+    "Masking (high): drums vs chords in Bass (122Hz).",
+    "Masking (high): bass vs chords in Bass (122Hz).",
+    "Masking (high): chords vs melody in Low-Mid (354Hz).",
+    "Track 'melody' repeats the exact same pattern for 12 bars (1-12). Add rhythmic/melodic variation.",
+    "Low contrast between 'Intro' and 'Groove A' (ΔLUFS=0.05 dB, Δdensity=0.0%). Vary instrumentation, register, or dynamics.",
+    "Low contrast between 'Groove A' and 'Chorus B' (ΔLUFS=0.04 dB, Δdensity=0.0%). Vary instrumentation, register, or dynamics."
+  ]
+}
