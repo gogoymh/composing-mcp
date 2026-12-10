@@ -4,9 +4,9 @@
 
 ### Give your agents a studio, instruments, and a pair of ears.
 
-<img src="examples/v1_demo/piano_roll.png" width="760" alt="16-bar multitrack piano roll composed through composing-mcp">
+<img src="assets/hero-8bit.gif" width="640" alt="8-bit pixel art animation of an AI composer in a midnight music studio with equalizer and synthesizer">
 
-<sub>16-bar multitrack arrangement composed through <code>composing-mcp</code> · <a href="examples/v1_demo/master.wav">listen to master.wav</a> · <a href="examples/v1_demo/song.mid">MIDI</a></sub>
+<sub>8-bit studio banner painted frame by frame through <a href="https://github.com/gogoymh/drawing-mcp"><code>drawing-mcp</code></a> · <a href="https://gogoymh.github.io/composing-mcp/">🎧 listen to composed samples</a></sub>
 
 Tracks, synths, DSP effects, and a hybrid ear — the same tools people compose with.<br>
 Write arrangements note by note, listen back with acoustic diagnostics, and export WAV, stems, MIDI, or playing guides.
@@ -14,14 +14,28 @@ Write arrangements note by note, listen back with acoustic diagnostics, and expo
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb.svg?style=flat-square)](LICENSE)
 [![Python >= 3.11](https://img.shields.io/badge/Python-%E2%89%A5%203.11-16a34a?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![Pure Python DSP](https://img.shields.io/badge/Audio%20Engine-100%25%20Python-0d9488?style=flat-square)](pyproject.toml)
-[![MCP: 22 Tools](https://img.shields.io/badge/MCP-22%20Tools-7c3aed?style=flat-square)](#tools)
+[![MCP Tools](https://img.shields.io/badge/MCP-22%20Tools-7c3aed?style=flat-square)](#tools)
 [![Presets](https://img.shields.io/badge/Presets-19-ea580c?style=flat-square)](#instruments--dsp)
+[![Audio Samples](https://img.shields.io/badge/Listen-Audio%20Samples-e11d48?style=flat-square)](https://gogoymh.github.io/composing-mcp/)
 
 **Works with** Claude · Codex · Antigravity · Grok · Muse · OpenClaw · Hermes — and any MCP client
 
-[Quick Start](#quick-start) · [Showcase](#showcase) · [Why composing-mcp?](#why-composing-mcp) · [How It Works](#how-it-works) · [Instruments &amp; DSP](#instruments--dsp) · [Tools](#tools) · [License](#license)
+[Audio Samples](#audio-samples) · [Quick Start](#quick-start) · [Showcase](#showcase) · [Why composing-mcp?](#why-composing-mcp) · [How It Works](#how-it-works) · [Instruments &amp; DSP](#instruments--dsp) · [Tools](#tools) · [License](#license)
 
 </div>
+
+---
+
+## Audio Samples
+
+> [!TIP]
+> **🎧 [Open the Interactive Listening Room](https://gogoymh.github.io/composing-mcp/)** to play every track directly in your browser (including the `v1` vs `v2` A/B refinement), or click any **▶ Play** link below to stream the MP4 audio + piano-roll preview right on GitHub.
+
+| Track | Style &amp; Specs | Listen | Files |
+|---|---|---|---|
+| **Midnight Rain in Kyoto** | 86 BPM · D minor · 16 bars · 6 tracks · -18.77 LUFS | [▶ Play MP4](examples/v1_demo/preview.mp4) · [🎧 Web Player](https://gogoymh.github.io/composing-mcp/) | [24-bit WAV](examples/v1_demo/master.wav) · [MIDI](examples/v1_demo/song.mid) · [Stems](examples/v1_demo/stems/) |
+| **D Kurd 9 Handpan Solo** | 78 BPM · D minor · 16 bars · 9-note constrained solo · -13.29 LUFS | [▶ Play MP4](examples/poc/handpan_d_kurd/preview.mp4) · [🎧 Web Player](https://gogoymh.github.io/composing-mcp/) | [24-bit WAV](examples/poc/handpan_d_kurd/master.wav) · [MIDI](examples/poc/handpan_d_kurd/song.mid) · [Play Guide](examples/poc/handpan_d_kurd/play_guide.md) |
+| **Rainy Dawn Lo-Fi Sketch (`v2`)** | 82 BPM · F minor · 12 bars · 4 tracks · -18.95 LUFS | [▶ Play MP4](examples/poc/lofi_sketch/preview.mp4) · [🎧 Web Player (v1 vs v2)](https://gogoymh.github.io/composing-mcp/) | [v1 WAV](examples/poc/lofi_sketch/v1_initial.wav) · [v2 WAV](examples/poc/lofi_sketch/v2_refined.wav) · [MIDI](examples/poc/lofi_sketch/song.mid) |
 
 ---
 
@@ -84,6 +98,8 @@ Every piece below was **composed, rendered, analyzed, and exported directly thro
 
 ### 1. Multitrack Arrangement &amp; Hybrid-Ear Diagnostics (`examples/v1_demo`)
 
+<p align="center"><a href="examples/v1_demo/preview.mp4"><img src="examples/v1_demo/piano_roll.png" width="760" alt="16-bar multitrack piano roll — click to play audio preview"></a><br><sub>Click the piano roll to <a href="examples/v1_demo/preview.mp4"><b>▶ play MP4 audio preview</b></a> · or open in the <a href="https://gogoymh.github.io/composing-mcp/"><b>🎧 Web Player</b></a></sub></p>
+
 | Stereo Waveform &amp; Log Spectrogram | Track Frequency Collision Map |
 |:---:|:---:|
 | <a href="examples/v1_demo/spectrogram.png"><img src="examples/v1_demo/spectrogram.png" width="420" alt="Stereo waveform and log spectrogram of Midnight Rain in Kyoto"></a> | <a href="examples/v1_demo/frequency_collision.png"><img src="examples/v1_demo/frequency_collision.png" width="420" alt="7-band track frequency collision heatmap"></a> |
@@ -92,15 +108,15 @@ Every piece below was **composed, rendered, analyzed, and exported directly thro
 |:---:|:---:|
 | <a href="examples/v1_demo/energy_curve.png"><img src="examples/v1_demo/energy_curve.png" width="420" alt="Bar-by-bar LUFS and RMS energy curve across Intro, Verse, Chorus, and Outro"></a> | <a href="examples/v1_demo/reference_comparison.png"><img src="examples/v1_demo/reference_comparison.png" width="420" alt="Overlay spectrum and stacked spectrograms comparing project against a reference track"></a> |
 
-<p align="center"><sub>86 BPM · D minor · 16 bars (Intro / Verse / Chorus / Outro) · 6 tracks (<code>lofi_drums</code>, <code>synth_bass</code>, <code>acoustic_guitar</code>, <code>concert_harp</code>, <code>string_pad</code>, <code>mellow_lead</code>) · -18.77 LUFS · -3.12 dBTP · 0 clipped samples<br><a href="examples/v1_demo/master.wav">master.wav</a> · <a href="examples/v1_demo/song.mid">song.mid</a> · <a href="examples/v1_demo/stems/">stems/</a> · <a href="examples/v1_demo/ear_report.json">ear_report.json</a> · <a href="examples/v1_demo/reference_comparison.json">reference_comparison.json</a></sub></p>
+<p align="center"><sub>86 BPM · D minor · 16 bars (Intro / Verse / Chorus / Outro) · 6 tracks (<code>lofi_drums</code>, <code>synth_bass</code>, <code>acoustic_guitar</code>, <code>concert_harp</code>, <code>string_pad</code>, <code>mellow_lead</code>) · -18.77 LUFS · -3.12 dBTP · 0 clipped samples<br><a href="examples/v1_demo/preview.mp4">▶ preview.mp4</a> · <a href="examples/v1_demo/master.wav">master.wav</a> · <a href="examples/v1_demo/song.mid">song.mid</a> · <a href="examples/v1_demo/stems/">stems/</a> · <a href="examples/v1_demo/ear_report.json">ear_report.json</a> · <a href="examples/v1_demo/reference_comparison.json">reference_comparison.json</a></sub></p>
 
 ### 2. Restricted-Scale Solo &amp; Playing Guide (`examples/poc/handpan_d_kurd`)
 
-| D Kurd 9 Handpan Piano Roll | Stereo Waveform &amp; Spectrogram |
+| D Kurd 9 Handpan Piano Roll (click to play) | Stereo Waveform &amp; Spectrogram |
 |:---:|:---:|
-| <a href="examples/poc/handpan_d_kurd/piano_roll.png"><img src="examples/poc/handpan_d_kurd/piano_roll.png" width="420" alt="Piano roll constrained to the 9 notes of a D Kurd handpan"></a> | <a href="examples/poc/handpan_d_kurd/spectrogram_waveform.png"><img src="examples/poc/handpan_d_kurd/spectrogram_waveform.png" width="420" alt="Spectrogram of synthesized resonant steel handpan solo"></a> |
+| <a href="examples/poc/handpan_d_kurd/preview.mp4"><img src="examples/poc/handpan_d_kurd/piano_roll.png" width="420" alt="Piano roll constrained to the 9 notes of a D Kurd handpan — click to play"></a> | <a href="examples/poc/handpan_d_kurd/spectrogram_waveform.png"><img src="examples/poc/handpan_d_kurd/spectrogram_waveform.png" width="420" alt="Spectrogram of synthesized resonant steel handpan solo"></a> |
 
-<p align="center"><sub>78 BPM · D minor · 16 bars · <code>handpan_d_kurd_9</code> (9 allowed notes: D3, A3, Bb3, C4, D4, E4, F4, G4, A4 · max 2 simultaneous strikes · 0 constraint violations) · -13.29 LUFS · -1.00 dBTP · 0 clipped samples<br><a href="examples/poc/handpan_d_kurd/master.wav">master.wav</a> · <a href="examples/poc/handpan_d_kurd/song.mid">song.mid</a> · <a href="examples/poc/handpan_d_kurd/play_guide.md">play_guide.md</a> · <a href="examples/poc/handpan_d_kurd/ear_report.json">ear_report.json</a></sub></p>
+<p align="center"><sub>78 BPM · D minor · 16 bars · <code>handpan_d_kurd_9</code> (9 allowed notes: D3, A3, Bb3, C4, D4, E4, F4, G4, A4 · max 2 simultaneous strikes · 0 constraint violations) · -13.29 LUFS · -1.00 dBTP · 0 clipped samples<br><a href="examples/poc/handpan_d_kurd/preview.mp4">▶ preview.mp4</a> · <a href="examples/poc/handpan_d_kurd/master.wav">master.wav</a> · <a href="examples/poc/handpan_d_kurd/song.mid">song.mid</a> · <a href="examples/poc/handpan_d_kurd/play_guide.md">play_guide.md</a> · <a href="examples/poc/handpan_d_kurd/ear_report.json">ear_report.json</a></sub></p>
 
 ### 3. Iterative Listen-and-Refine Pass (`examples/poc/lofi_sketch`)
 
@@ -115,7 +131,7 @@ Using `render_and_listen` and `compare_ear_reports`, the agent diagnosed frequen
 | Repetition Warnings | 1 | 0 |
 | Total Warnings | 8 | 1 |
 
-<p align="center"><sub>82 BPM · F minor · 12 bars · 4 tracks (<code>lofi_drums</code>, <code>synth_bass</code>, <code>electric_piano</code>, <code>mellow_lead</code>)<br><a href="examples/poc/lofi_sketch/v1_initial.wav">v1_initial.wav</a> → <a href="examples/poc/lofi_sketch/v2_refined.wav">v2_refined.wav</a> · <a href="examples/poc/lofi_sketch/song.mid">song.mid</a> · <a href="examples/poc/lofi_sketch/piano_roll.png">piano_roll.png</a> · <a href="examples/poc/lofi_sketch/frequency_collision.png">frequency_collision.png</a></sub></p>
+<p align="center"><sub>82 BPM · F minor · 12 bars · 4 tracks (<code>lofi_drums</code>, <code>synth_bass</code>, <code>electric_piano</code>, <code>mellow_lead</code>)<br><a href="examples/poc/lofi_sketch/preview.mp4">▶ preview.mp4</a> · <a href="https://gogoymh.github.io/composing-mcp/">🎧 A/B compare v1 vs v2</a> · <a href="examples/poc/lofi_sketch/v1_initial.wav">v1_initial.wav</a> → <a href="examples/poc/lofi_sketch/v2_refined.wav">v2_refined.wav</a> · <a href="examples/poc/lofi_sketch/song.mid">song.mid</a> · <a href="examples/poc/lofi_sketch/piano_roll.png">piano_roll.png</a> · <a href="examples/poc/lofi_sketch/frequency_collision.png">frequency_collision.png</a></sub></p>
 
 ---
 
