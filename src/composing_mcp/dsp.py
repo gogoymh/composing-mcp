@@ -164,13 +164,33 @@ def compressor(
     return sanitize_audio(audio * gain_lin[:, None])
 
 
-def saturation(audio: np.ndarray, drive: float = 1.5, mix: float = 0.3) -> np.ndarray:
-    """Warm analog-style soft saturation using tanh with level matching."""
+def saturation(
+    audio: np.ndarray,
+    drive: float = 1.5,
+    mix: float = 0.3,
+    warmth: float = 0.25,
+    mode: str = "tape",
+) -> np.ndarray:
+    """Warm analog-style saturation / warm drive (tape, tube, or soft) with level matching."""
     drive = float(np.clip(drive, 1.0, 12.0))
     mix = float(np.clip(mix, 0.0, 1.0))
+    warmth = float(np.clip(warmth, 0.0, 1.0))
     if mix <= 1e-4 or drive <= 1.001:
         return audio
-    wet = np.tanh(audio * drive) / np.tanh(drive)
+    m = mode.strip().lower()
+    if m == "tube":
+        # Asymmetric tube bias introduces warm even harmonics
+        bias = 0.14 * warmth
+        wet = np.tanh((audio + bias) * drive) - np.tanh(bias * drive)
+        wet /= max(float(np.tanh(drive)), 1e-6)
+    elif m == "tape":
+        # Gentle tape hysteresis-like odd+even warmth
+        x = audio * drive
+        even = 0.10 * warmth * (x * x) / (1.0 + np.abs(x))
+        wet = (np.tanh(x + even) - np.tanh(0.0)) / max(float(np.tanh(drive)), 1e-6)
+        wet -= np.mean(wet, axis=0, keepdims=True)
+    else:
+        wet = np.tanh(audio * drive) / np.tanh(drive)
     return sanitize_audio(audio * (1.0 - mix) + wet * mix)
 
 
@@ -180,28 +200,84 @@ def stereo_chorus(
     rate_hz: float = 0.6,
     depth_ms: float = 3.0,
     mix: float = 0.25,
+    feedback: float = 0.0,
 ) -> np.ndarray:
-    """Vectorized stereo chorus with quadrature L/R LFO modulation."""
+    """Vectorized dual-tap stereo chorus with quadrature L/R LFO modulation."""
     n = audio.shape[0]
-    mix = float(np.clip(mix, 0.0, 0.8))
+    mix = float(np.clip(mix, 0.0, 0.85))
     if mix <= 1e-4 or n < 16:
         return audio
     rate_hz = float(np.clip(rate_hz, 0.05, 8.0))
     depth_ms = float(np.clip(depth_ms, 0.2, 12.0))
+    feedback = float(np.clip(feedback, 0.0, 0.45))
     base_delay_samp = 0.012 * sr
     depth_samp = depth_ms * 0.001 * sr
 
     idx = np.arange(n, dtype=np.float64)
     t = idx / sr
-    mod_l = base_delay_samp + depth_samp * np.sin(2.0 * np.pi * rate_hz * t)
-    mod_r = base_delay_samp + depth_samp * np.cos(2.0 * np.pi * rate_hz * t)
+    # Dual-voice quadrature modulation for lush stereo width
+    mod_l1 = base_delay_samp + depth_samp * np.sin(2.0 * np.pi * rate_hz * t)
+    mod_r1 = base_delay_samp + depth_samp * np.cos(2.0 * np.pi * rate_hz * t)
+    mod_l2 = base_delay_samp * 1.45 + depth_samp * 0.75 * np.sin(2.0 * np.pi * (rate_hz * 1.31) * t + 1.1)
+    mod_r2 = base_delay_samp * 1.45 + depth_samp * 0.75 * np.cos(2.0 * np.pi * (rate_hz * 1.31) * t + 1.1)
 
-    read_l = np.clip(idx - mod_l, 0.0, n - 1.0)
-    read_r = np.clip(idx - mod_r, 0.0, n - 1.0)
-    wet_l = np.interp(read_l, idx, audio[:, 0])
-    wet_r = np.interp(read_r, idx, audio[:, 1])
+    wet_l = 0.6 * np.interp(np.clip(idx - mod_l1, 0.0, n - 1.0), idx, audio[:, 0]) + 0.4 * np.interp(
+        np.clip(idx - mod_l2, 0.0, n - 1.0), idx, audio[:, 0]
+    )
+    wet_r = 0.6 * np.interp(np.clip(idx - mod_r1, 0.0, n - 1.0), idx, audio[:, 1]) + 0.4 * np.interp(
+        np.clip(idx - mod_r2, 0.0, n - 1.0), idx, audio[:, 1]
+    )
     wet = np.column_stack([wet_l, wet_r])
+    if feedback > 0.01:
+        fb_shift = max(int(base_delay_samp), 1)
+        if fb_shift < n:
+            wet[fb_shift:] += feedback * wet[: n - fb_shift]
     return sanitize_audio(audio * (1.0 - mix) + wet * mix)
+
+
+def glue_compressor(
+    audio: np.ndarray,
+    sr: int,
+    threshold_db: float = -10.0,
+    ratio: float = 2.0,
+    attack_ms: float = 15.0,
+    release_ms: float = 120.0,
+    knee_db: float = 6.0,
+    makeup_db: float = 0.0,
+) -> tuple[np.ndarray, float]:
+    """Soft-knee stereo-linked master bus glue compressor. Returns (processed_audio, max_gr_db)."""
+    if audio.shape[0] < 4 or ratio <= 1.001:
+        return audio, 0.0
+    ratio = float(np.clip(ratio, 1.0, 10.0))
+    threshold_db = float(np.clip(threshold_db, -40.0, 0.0))
+    knee_db = float(np.clip(knee_db, 0.0, 18.0))
+
+    # Stereo-linked RMS-weighted peak detector for musical bus glue
+    stereo_rms = np.sqrt(0.5 * (audio[:, 0] ** 2 + audio[:, 1] ** 2))
+    stereo_peak = np.max(np.abs(audio), axis=1)
+    detector = 0.65 * stereo_rms + 0.35 * stereo_peak
+    env = _envelope_follower(detector, sr, attack_ms, release_ms)
+    env_db = 20.0 * np.log10(np.maximum(env, 1e-7))
+
+    slope = 1.0 - 1.0 / ratio
+    if knee_db > 0.1:
+        half_k = 0.5 * knee_db
+        diff = env_db - threshold_db
+        gr_db = np.where(
+            diff <= -half_k,
+            0.0,
+            np.where(
+                diff >= half_k,
+                diff * slope,
+                ((diff + half_k) ** 2) / (2.0 * knee_db) * slope,
+            ),
+        )
+    else:
+        gr_db = np.maximum(env_db - threshold_db, 0.0) * slope
+
+    max_gr = float(np.max(gr_db)) if gr_db.size else 0.0
+    gain_lin = 10.0 ** ((makeup_db - gr_db) / 20.0)
+    return sanitize_audio(audio * gain_lin[:, None]), round(max_gr, 2)
 
 
 def tempo_sync_delay(
@@ -359,7 +435,13 @@ def apply_track_effects(
                     sidechain_signal=sc_sig,
                 )
         elif fx.type == "saturation":
-            out = saturation(out, drive=float(p.get("drive", 1.5)), mix=float(p.get("mix", 0.3)))
+            out = saturation(
+                out,
+                drive=float(p.get("drive", 1.5)),
+                mix=float(p.get("mix", 0.3)),
+                warmth=float(p.get("warmth", 0.25)),
+                mode=str(p.get("mode", "tape")),
+            )
         elif fx.type == "chorus":
             out = stereo_chorus(
                 out,
@@ -367,6 +449,7 @@ def apply_track_effects(
                 rate_hz=float(p.get("rate_hz", 0.6)),
                 depth_ms=float(p.get("depth_ms", 3.0)),
                 mix=float(p.get("mix", 0.25)),
+                feedback=float(p.get("feedback", 0.0)),
             )
         elif fx.type == "delay":
             out = tempo_sync_delay(
@@ -434,24 +517,28 @@ def process_master_bus(
     sr: int,
     master: MasterBusConfig,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    """Apply master EQ, glue compressor, DC block, de-click, and true-peak limiter."""
+    """Apply master EQ, soft-knee glue compressor, DC block, de-click, and true-peak limiter."""
     out = sanitize_audio(audio)
     if master.eq_bands:
         out = parametric_eq(out, sr, master.eq_bands)
-    out = compressor(
-        out,
-        sr,
-        threshold_db=master.glue_threshold_db,
-        ratio=master.glue_ratio,
-        attack_ms=15.0,
-        release_ms=120.0,
-        makeup_db=0.0,
-    )
+    glue_max_gr_db = 0.0
+    if master.glue_enabled:
+        out, glue_max_gr_db = glue_compressor(
+            out,
+            sr,
+            threshold_db=master.glue_threshold_db,
+            ratio=master.glue_ratio,
+            attack_ms=master.glue_attack_ms,
+            release_ms=master.glue_release_ms,
+            knee_db=master.glue_knee_db,
+            makeup_db=master.glue_makeup_db,
+        )
     out = dc_block(out, sr)
     pre_limiter_peak = float(np.max(np.abs(out))) if out.size else 0.0
     out, max_gr_db = true_peak_limiter(out, sr, ceiling_dbtp=master.limiter_ceiling_dbtp)
     out = declick_ramps(out, sr, fade_ms=4.0)
     return out, {
         "pre_limiter_peak_dbfs": round(20.0 * np.log10(max(pre_limiter_peak, 1e-9)), 2),
+        "glue_max_gr_db": glue_max_gr_db,
         "limiter_max_gr_db": max_gr_db,
     }

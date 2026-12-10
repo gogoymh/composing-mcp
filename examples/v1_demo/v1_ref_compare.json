@@ -1,0 +1,91 @@
+{
+  "reference_id": "lofi_ref",
+  "reference_source": "/Users/minhyeong/preconquer/worktrees/composing-mcp/.pool/1/examples/poc/lofi_sketch/v2_refined.wav",
+  "reference_type": "audio",
+  "project_id": "v1_demo",
+  "tempo_comparison": {
+    "project_bpm": 92.0,
+    "reference_bpm": 82.0,
+    "diff_bpm": 10.0,
+    "match": false
+  },
+  "key_comparison": {
+    "project_key": "D minor",
+    "reference_key": "F major",
+    "match": false
+  },
+  "loudness_comparison": {
+    "project_lufs": -19.57,
+    "reference_lufs": -18.95,
+    "diff_lufs": -0.62,
+    "project_lra_lu": 12.34,
+    "reference_lra_lu": 9.01,
+    "diff_lra_lu": 3.33,
+    "project_crest_db": 20.45,
+    "reference_crest_db": 19.3,
+    "diff_crest_db": 1.15
+  },
+  "band_energy_diff_db": {
+    "Sub": {
+      "project_db": -33.06,
+      "reference_db": -31.81,
+      "diff_db": -1.25,
+      "project_pct": 12.51,
+      "reference_pct": 12.26,
+      "diff_pct": 0.25
+    },
+    "Bass": {
+      "project_db": -28.08,
+      "reference_db": -26.05,
+      "diff_db": -2.03,
+      "project_pct": 39.37,
+      "reference_pct": 46.19,
+      "diff_pct": -6.82
+    },
+    "Low-Mid": {
+      "project_db": -33.8,
+      "reference_db": -34.23,
+      "diff_db": 0.43,
+      "project_pct": 10.54,
+      "reference_pct": 7.02,
+      "diff_pct": 3.52
+    },
+    "Mid": {
+      "project_db": -28.91,
+      "reference_db": -28.03,
+      "diff_db": -0.88,
+      "project_pct": 32.52,
+      "reference_pct": 29.31,
+      "diff_pct": 3.21
+    },
+    "High-Mid": {
+      "project_db": -37.97,
+      "reference_db": -36.18,
+      "diff_db": -1.79,
+      "project_pct": 4.04,
+      "reference_pct": 4.49,
+      "diff_pct": -0.45
+    },
+    "Presence": {
+      "project_db": -45.4,
+      "reference_db": -47.09,
+      "diff_db": 1.69,
+      "project_pct": 0.73,
+      "reference_pct": 0.36,
+      "diff_pct": 0.37
+    },
+    "Air": {
+      "project_db": -49.4,
+      "reference_db": -47.0,
+      "diff_db": -2.4,
+      "project_pct": 0.29,
+      "reference_pct": 0.37,
+      "diff_pct": -0.08
+    }
+  },
+  "energy_curve_correlation": 0.502,
+  "actionable_suggestions": [
+    "Tempo differs from reference (92.0 BPM vs estimated 82.0 BPM)."
+  ],
+  "comparison_image_path": "/Users/minhyeong/preconquer/worktrees/composing-mcp/.pool/1/examples/v1_demo/reference_comparison.png"
+}

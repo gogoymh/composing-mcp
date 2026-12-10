@@ -1,0 +1,91 @@
+{
+  "reference_id": "lofi_ref",
+  "reference_source": "/Users/minhyeong/preconquer/worktrees/composing-mcp/.pool/1/examples/poc/lofi_sketch/v2_refined.wav",
+  "reference_type": "audio",
+  "project_id": "v1_demo",
+  "tempo_comparison": {
+    "project_bpm": 86.0,
+    "reference_bpm": 82.0,
+    "diff_bpm": 4.0,
+    "match": true
+  },
+  "key_comparison": {
+    "project_key": "D minor",
+    "reference_key": "F major",
+    "match": false
+  },
+  "loudness_comparison": {
+    "project_lufs": -18.77,
+    "reference_lufs": -18.95,
+    "diff_lufs": 0.18,
+    "project_lra_lu": 13.39,
+    "reference_lra_lu": 9.01,
+    "diff_lra_lu": 4.38,
+    "project_crest_db": 19.0,
+    "reference_crest_db": 19.3,
+    "diff_crest_db": -0.3
+  },
+  "band_energy_diff_db": {
+    "Sub": {
+      "project_db": -35.63,
+      "reference_db": -31.81,
+      "diff_db": -3.82,
+      "project_pct": 6.33,
+      "reference_pct": 12.26,
+      "diff_pct": -5.93
+    },
+    "Bass": {
+      "project_db": -30.89,
+      "reference_db": -26.05,
+      "diff_db": -4.84,
+      "project_pct": 18.82,
+      "reference_pct": 46.19,
+      "diff_pct": -27.37
+    },
+    "Low-Mid": {
+      "project_db": -32.21,
+      "reference_db": -34.23,
+      "diff_db": 2.02,
+      "project_pct": 13.89,
+      "reference_pct": 7.02,
+      "diff_pct": 6.87
+    },
+    "Mid": {
+      "project_db": -26.76,
+      "reference_db": -28.03,
+      "diff_db": 1.27,
+      "project_pct": 48.73,
+      "reference_pct": 29.31,
+      "diff_pct": 19.42
+    },
+    "High-Mid": {
+      "project_db": -33.06,
+      "reference_db": -36.18,
+      "diff_db": 3.12,
+      "project_pct": 11.44,
+      "reference_pct": 4.49,
+      "diff_pct": 6.95
+    },
+    "Presence": {
+      "project_db": -46.48,
+      "reference_db": -47.09,
+      "diff_db": 0.61,
+      "project_pct": 0.52,
+      "reference_pct": 0.36,
+      "diff_pct": 0.16
+    },
+    "Air": {
+      "project_db": -49.44,
+      "reference_db": -47.0,
+      "diff_db": -2.44,
+      "project_pct": 0.26,
+      "reference_pct": 0.37,
+      "diff_pct": -0.11
+    }
+  },
+  "energy_curve_correlation": 0.612,
+  "actionable_suggestions": [
+    "Bass is -4.8 dB weaker than reference; consider brightening filter/EQ or adding presence."
+  ],
+  "comparison_image_path": "/Users/minhyeong/preconquer/worktrees/composing-mcp/.pool/1/examples/v1_demo/reference_comparison.png"
+}

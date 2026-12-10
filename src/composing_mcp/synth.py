@@ -155,6 +155,50 @@ def _apply_modulated_filter(
     return out
 
 
+def apply_automated_filter(
+    x: np.ndarray,
+    sr: int,
+    filter_type: str,
+    base_cutoff: float,
+    base_resonance: float,
+    cutoff_curve: np.ndarray | None = None,
+    resonance_curve: np.ndarray | None = None,
+) -> np.ndarray:
+    """Apply filter with time-varying cutoff and/or resonance via vectorized multi-grid interpolation."""
+    if filter_type == "none" or x.size == 0:
+        return x
+    if cutoff_curve is None and resonance_curve is None:
+        return _biquad_filter(x, sr, filter_type, base_cutoff, base_resonance)
+    if resonance_curve is None:
+        return _apply_modulated_filter(x, sr, filter_type, base_cutoff, base_resonance, cutoff_curve)
+
+    n = x.shape[0]
+    c_arr = cutoff_curve if cutoff_curve is not None else np.full(n, base_cutoff, dtype=np.float64)
+    r_arr = np.clip(resonance_curve, 0.2, 6.0)
+    c_min = float(np.clip(np.min(c_arr), 40.0, 0.45 * sr))
+    c_max = float(np.clip(np.max(c_arr), 40.0, 0.45 * sr))
+    r_min = float(np.min(r_arr))
+    r_max = float(np.max(r_arr))
+
+    if abs(r_max - r_min) < 0.05:
+        return _apply_modulated_filter(x, sr, filter_type, base_cutoff, 0.5 * (r_min + r_max), cutoff_curve)
+
+    # Interpolate along 3 resonance levels, each applying cutoff modulation
+    r_levels = np.linspace(r_min, r_max, 3)
+    filtered = np.stack(
+        [
+            _apply_modulated_filter(x, sr, filter_type, base_cutoff, float(q_lvl), cutoff_curve)
+            for q_lvl in r_levels
+        ],
+        axis=0,
+    )
+    r_pos = (r_arr - r_min) / max(r_max - r_min, 1e-6) * 2.0
+    idx0 = np.clip(np.floor(r_pos).astype(np.int64), 0, 1)
+    frac = (r_pos - idx0)[:, None] if x.ndim == 2 else (r_pos - idx0)
+    ar = np.arange(n)
+    return filtered[idx0, ar] * (1.0 - frac) + filtered[idx0 + 1, ar] * frac
+
+
 def _synth_subtractive_note(
     note: Note,
     patch: SynthPatch,
@@ -417,41 +461,116 @@ def _synth_pluck_note(
     sr: int,
     rng: np.random.Generator,
 ) -> np.ndarray:
-    """Vectorized Karplus-Strong plucked string using scipy.signal.lfilter."""
+    """Vectorized Karplus-Strong physical modeling for pluck, acoustic guitar, and concert harp."""
     vel_norm = note.velocity / 127.0
-    total_sec = min(max(note_dur_sec + patch.decay_time * 0.75, 0.6), 5.0)
+    ptype = patch.pluck_type
+
+    if ptype == "harp":
+        base_decay = max(patch.decay_time, 2.2)
+    elif ptype == "guitar":
+        base_decay = max(patch.decay_time, 1.5)
+    else:
+        base_decay = max(patch.decay_time, 0.6)
+
+    total_sec = min(max(note_dur_sec + base_decay * 0.85, 0.65), 6.0)
     total_samples = max(int(total_sec * sr), int(0.05 * sr))
 
     f0 = float(midi_to_hz(note.pitch + note.pitch_bend))
-    delay_n = max(int(round(sr / max(f0, 30.0))), 8)
+    f0 *= 1.0 + rng.uniform(-patch.analog_drift, patch.analog_drift)
+    exact_delay = sr / max(f0, 30.0)
+    # Reserve 0.5 sample for the lowpass damping filter in the loop
+    delay_n = max(int(np.floor(exact_delay - 0.5)), 4)
+    frac_delay = float(np.clip(exact_delay - delay_n - 0.5, 0.01, 0.99))
 
-    # Excitation burst: filtered noise of length delay_n
+    # Excitation burst: noise shaped by pluck position comb filter & brightness lowpass
     exc = np.zeros(total_samples, dtype=np.float64)
     burst = rng.standard_normal(delay_n)
     burst -= np.mean(burst)
-    burst = _biquad_filter(burst, sr, "lowpass", float(np.clip(1200.0 + 5000.0 * patch.brightness * vel_norm, 400.0, 0.45 * sr)), 0.707)
+
+    # Pick / finger position comb notch (simulates plucking at pluck_position along string)
+    pick_pos = float(np.clip(patch.pluck_position, 0.05, 0.5))
+    pick_shift = max(1, int(round(pick_pos * delay_n)))
+    if pick_shift < delay_n:
+        comb_depth = 0.72 if ptype == "guitar" else (0.55 if ptype == "harp" else 0.45)
+        burst = burst - comb_depth * np.roll(burst, pick_shift)
+
+    # Soft finger attack for harp/guitar vs snappier pick for pluck
+    if ptype == "harp":
+        lp_fc = float(np.clip(1800.0 + 5200.0 * patch.brightness * (0.45 + 0.55 * vel_norm), 500.0, 0.44 * sr))
+        win = np.sin(np.pi * np.linspace(0.0, 1.0, delay_n)) ** 0.5
+        burst *= win
+    elif ptype == "guitar":
+        lp_fc = float(np.clip(1400.0 + 4600.0 * patch.brightness * (0.4 + 0.6 * vel_norm), 450.0, 0.44 * sr))
+    else:
+        lp_fc = float(np.clip(1200.0 + 5500.0 * patch.brightness * (0.4 + 0.6 * vel_norm), 400.0, 0.45 * sr))
+
+    burst = _biquad_filter(burst, sr, "lowpass", lp_fc, 0.707)
     exc[:delay_n] = burst
 
-    # Feedback IIR: y[n] = x[n] + g * (0.5 * y[n - N] + 0.5 * y[n - N - 1])
-    # Choose g so decay matches patch.decay_time
-    cycles_in_decay = max(f0 * patch.decay_time, 10.0)
-    g = float(np.clip(0.001 ** (1.0 / cycles_in_decay), 0.90, 0.9985))
+    # Frequency-dependent damping in Karplus-Strong feedback loop:
+    # y[n] = x[n] + g * ((1 - d) * y[n - N] + d * y[n - N - 1])
+    d = float(np.clip(patch.string_damping, 0.05, 0.92))
+    if ptype == "harp":
+        d = min(d, 0.35)
+    cycles_in_decay = max(f0 * base_decay, 12.0)
+    g = float(np.clip(0.001 ** (1.0 / cycles_in_decay), 0.91, 0.9992))
+
     a = np.zeros(delay_n + 2, dtype=np.float64)
     a[0] = 1.0
-    a[delay_n] = -0.5 * g
-    a[delay_n + 1] = -0.5 * g
+    a[delay_n] = -(1.0 - d) * g
+    a[delay_n + 1] = -d * g
     b = np.array([1.0], dtype=np.float64)
 
     mono = signal.lfilter(b, a, exc)
-    # Subtle stereo micro-delay
-    shift = min(int(0.0004 * sr), total_samples - 1)
+
+    # 1st-order Thiran allpass for fractional delay pitch accuracy
+    ap_c = (1.0 - frac_delay) / (1.0 + frac_delay)
+    mono = signal.lfilter([ap_c, 1.0], [1.0, ap_c], mono)
+
+    # Acoustic body resonance for guitar and harp
+    body = float(np.clip(patch.body_resonance, 0.0, 1.0))
+    if ptype == "guitar" and body > 0.01:
+        # Helmholtz air cavity (~110Hz) + spruce top plate (~230Hz)
+        air_mode = _biquad_filter(mono, sr, "bandpass", 112.0, 2.2)
+        top_mode = _biquad_filter(mono, sr, "bandpass", 235.0, 1.8)
+        mono = mono + body * (0.32 * air_mode + 0.24 * top_mode)
+    elif ptype == "harp" and body > 0.01:
+        # Soundboard warmth (~180Hz) + shimmering upper resonance (~1600Hz)
+        warm_mode = _biquad_filter(mono, sr, "bandpass", 185.0, 1.4)
+        shimmer_mode = _biquad_filter(mono, sr, "bandpass", 1650.0, 1.2)
+        mono = mono + body * (0.22 * warm_mode + 0.14 * shimmer_mode)
+
+    # Optional patch filter
+    if patch.filter_type != "none":
+        vel_cut = float(np.clip(patch.filter_cutoff * (0.7 + 0.55 * vel_norm), 250.0, 0.45 * sr))
+        mono = _biquad_filter(mono, sr, patch.filter_type, vel_cut, patch.filter_resonance)
+
+    # Stereo width: micro-delay + subtle body decorrelation
+    spread_ms = 0.0009 if ptype == "harp" else (0.0006 if ptype == "guitar" else 0.0004)
+    shift = min(max(int(spread_ms * sr), 1), total_samples - 1)
     right = np.roll(mono, shift)
     right[:shift] = 0.0
-    stereo = np.column_stack([mono, right])
+    if ptype == "harp":
+        # Subtle pitch-dependent stereo placement across harp register
+        pan_pos = float(np.clip((note.pitch - 60) / 36.0, -0.55, 0.55))
+        lg = np.cos((pan_pos + 1.0) * np.pi * 0.25) * np.sqrt(2.0)
+        rg = np.sin((pan_pos + 1.0) * np.pi * 0.25) * np.sqrt(2.0)
+        stereo = np.column_stack([mono * lg, right * rg])
+    else:
+        stereo = np.column_stack([mono, right])
 
-    fade_out = min(int(0.015 * sr), total_samples)
+    # Gentle attack de-click & tail fade-out
+    fade_in = min(int((0.004 if ptype == "harp" else 0.0015) * sr), total_samples)
+    if fade_in > 1:
+        stereo[:fade_in] *= np.linspace(0.0, 1.0, fade_in)[:, None]
+    fade_out = min(int(0.018 * sr), total_samples)
     if fade_out > 1:
         stereo[-fade_out:] *= np.linspace(1.0, 0.0, fade_out)[:, None]
+
+    # Normalize against burst variance so loud/quiet notes behave consistently across pitches
+    peak = float(np.max(np.abs(stereo)))
+    if peak > 1e-6:
+        stereo = stereo / max(peak, 0.85)
 
     gain = (0.36 * (0.25 + 0.75 * (vel_norm ** 1.3))) * (10.0 ** (patch.gain_db / 20.0))
     return stereo * gain

@@ -466,6 +466,7 @@ def analyze_render(project: Project, render_res: RenderResult) -> dict[str, Any]
             "true_peak_dbtp": true_peak_dbtp,
             "crest_factor_db": crest_factor_db,
             "pre_limiter_peak_dbfs": render_res.master_stats.get("pre_limiter_peak_dbfs", sample_peak_dbfs),
+            "glue_max_gr_db": render_res.master_stats.get("glue_max_gr_db", 0.0),
             "limiter_max_gr_db": render_res.master_stats.get("limiter_max_gr_db", 0.0),
         },
         "clipping": {
@@ -501,6 +502,7 @@ def generate_visualizations(
     render_res: RenderResult,
     report: dict[str, Any],
     output_dir: str | Path,
+    spectrogram_filename: str = "spectrogram_waveform.png",
 ) -> dict[str, str]:
     """Generate all 4 hybrid-ear PNG visualizations and return their file paths."""
     out_dir = Path(output_dir)
@@ -597,7 +599,7 @@ def generate_visualizations(
     ax_s.set_ylim(25, min(sr * 0.48, 18000))
     ax_s.set_xlabel("Time (s)")
     ax_s.set_ylabel("Frequency (Hz)")
-    sw_path = out_dir / "spectrogram_waveform.png"
+    sw_path = out_dir / spectrogram_filename
     fig.tight_layout()
     fig.savefig(sw_path, dpi=130)
     plt.close(fig)

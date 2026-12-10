@@ -11,9 +11,18 @@ from typing import Any, Literal
 
 import numpy as np
 
-from .dsp import apply_track_effects, dc_block, process_master_bus, sanitize_audio
-from .models import AutomationCurve, Project, Track
-from .synth import synthesize_note
+from .dsp import (
+    algorithmic_reverb,
+    apply_track_effects,
+    dc_block,
+    process_master_bus,
+    sanitize_audio,
+    saturation,
+    stereo_chorus,
+    tempo_sync_delay,
+)
+from .models import AutomationCurve, EffectConfig, Project, Track
+from .synth import apply_automated_filter, synthesize_note
 
 
 PREVIEW_SR = 22050
@@ -66,16 +75,98 @@ def _evaluate_automation(
     start_beat_offset: float,
     default_val: float,
 ) -> np.ndarray:
-    """Evaluate automation curve across all samples using vectorized interpolation."""
+    """Evaluate automation curve across all samples using vectorized linear or exponential interpolation."""
     if not curve.points:
         return np.full(total_samples, default_val, dtype=np.float64)
     pts = sorted(curve.points, key=lambda p: p.beat)
     beats = np.array([p.beat for p in pts], dtype=np.float64)
     vals = np.array([p.value for p in pts], dtype=np.float64)
     t_beats = start_beat_offset + (np.arange(total_samples, dtype=np.float64) / sr) * (bpm / 60.0)
-    if curve.interpolation == "exponential" and np.all(vals > 0):
-        return np.exp(np.interp(t_beats, beats, np.log(vals)))
+    if curve.interpolation == "exponential":
+        if np.all(vals > 0):
+            return np.exp(np.interp(t_beats, beats, np.log(vals)))
+        # General exponential easing between segments (handles 0 and negative values smoothly)
+        out = np.empty(total_samples, dtype=np.float64)
+        out[t_beats <= beats[0]] = vals[0]
+        out[t_beats >= beats[-1]] = vals[-1]
+        k = 3.0
+        denom = np.exp(k) - 1.0
+        for i in range(len(beats) - 1):
+            b0, b1 = beats[i], beats[i + 1]
+            v0, v1 = vals[i], vals[i + 1]
+            mask = (t_beats >= b0) & (t_beats <= b1)
+            if not np.any(mask):
+                continue
+            span = max(b1 - b0, 1e-9)
+            u = (t_beats[mask] - b0) / span
+            eased = (np.exp(k * u) - 1.0) / denom
+            out[mask] = v0 + (v1 - v0) * eased
+        return out
     return np.interp(t_beats, beats, vals)
+
+
+_FX_AUTO_MAP: dict[str, str] = {
+    "reverb_wet": "reverb",
+    "delay_wet": "delay",
+    "chorus_wet": "chorus",
+    "saturation_mix": "saturation",
+}
+
+
+def _apply_effect_with_mix_automation(
+    buf: np.ndarray,
+    sr: int,
+    bpm: float,
+    fx: EffectConfig,
+    mix_arr: np.ndarray,
+) -> np.ndarray:
+    """Apply an effect with sample-accurate wet/dry mix automation."""
+    mix_clamped = np.clip(mix_arr, 0.0, 0.95)
+    p = fx.params
+    if fx.type == "reverb":
+        wet_full = algorithmic_reverb(
+            buf,
+            sr,
+            decay=float(p.get("decay", 2.0)),
+            damping=float(p.get("damping", 0.5)),
+            mix=0.85,
+        )
+        # Extract pure wet signal approximation and blend smoothly
+        wet_only = (wet_full - buf * (1.0 - 0.85 * 0.3)) / 0.85
+        return sanitize_audio(buf * (1.0 - mix_clamped[:, None] * 0.3) + wet_only * mix_clamped[:, None])
+    if fx.type == "delay":
+        wet_full = tempo_sync_delay(
+            buf,
+            sr,
+            bpm=bpm,
+            division=float(p.get("division", 0.5)),
+            feedback=float(p.get("feedback", 0.3)),
+            mix=0.8,
+            damping=float(p.get("damping", 0.45)),
+        )
+        wet_only = (wet_full - buf * (1.0 - 0.8 * 0.35)) / 0.8
+        return sanitize_audio(buf * (1.0 - mix_clamped[:, None] * 0.35) + wet_only * mix_clamped[:, None])
+    if fx.type == "chorus":
+        wet_full = stereo_chorus(
+            buf,
+            sr,
+            rate_hz=float(p.get("rate_hz", 0.6)),
+            depth_ms=float(p.get("depth_ms", 3.0)),
+            mix=0.85,
+            feedback=float(p.get("feedback", 0.0)),
+        )
+        wet_only = (wet_full - buf * 0.15) / 0.85
+        return sanitize_audio(buf * (1.0 - mix_clamped[:, None]) + wet_only * mix_clamped[:, None])
+    if fx.type == "saturation":
+        wet_full = saturation(
+            buf,
+            drive=float(p.get("drive", 1.8)),
+            mix=1.0,
+            warmth=float(p.get("warmth", 0.25)),
+            mode=str(p.get("mode", "tape")),
+        )
+        return sanitize_audio(buf * (1.0 - mix_clamped[:, None]) + wet_full * mix_clamped[:, None])
+    return buf
 
 
 class ProjectRenderer:
@@ -103,6 +194,11 @@ class ProjectRenderer:
             "patch": track.patch.model_dump(),
             "notes": [n.model_dump() for n in track.notes],
             "effects_non_sc": [e.model_dump() for e in track.effects if e.type != "sidechain"],
+            "pre_fader_automations": [
+                a.model_dump()
+                for a in track.automations
+                if a.parameter not in ("volume_db", "pan")
+            ],
             "bpm": bpm,
             "sr": sr,
             "seed": seed,
@@ -158,12 +254,80 @@ class ProjectRenderer:
             if copy_len > 0:
                 buf[onset_samp:end_samp] += note_audio[:copy_len]
 
-        # Apply non-sidechain insert effects (cached together with synthesis)
+        # Apply filter cutoff / resonance timeline automation if present
+        fc_curve = next((a for a in track.automations if a.parameter == "filter_cutoff" and a.points), None)
+        fr_curve = next((a for a in track.automations if a.parameter == "filter_resonance" and a.points), None)
+        if fc_curve is not None or fr_curve is not None:
+            ftype = track.patch.filter_type if track.patch.filter_type != "none" else "lowpass"
+            fc_arr = (
+                np.clip(
+                    _evaluate_automation(fc_curve, total_samples, sr, bpm, start_beat, track.patch.filter_cutoff),
+                    40.0,
+                    0.45 * sr,
+                )
+                if fc_curve is not None
+                else None
+            )
+            fr_arr = (
+                np.clip(
+                    _evaluate_automation(fr_curve, total_samples, sr, bpm, start_beat, track.patch.filter_resonance),
+                    0.2,
+                    6.0,
+                )
+                if fr_curve is not None
+                else None
+            )
+            buf = apply_automated_filter(
+                buf,
+                sr,
+                ftype,
+                track.patch.filter_cutoff,
+                track.patch.filter_resonance,
+                cutoff_curve=fc_arr,
+                resonance_curve=fr_arr,
+            )
+
+        # Apply non-sidechain insert effects (with optional wet/dry mix automation)
         local_fx = [fx for fx in track.effects if fx.type != "sidechain"]
+        fx_mix_curves: dict[str, AutomationCurve] = {}
+        generic_mix_curve: AutomationCurve | None = None
+        for a in track.automations:
+            if not a.points:
+                continue
+            if a.parameter in _FX_AUTO_MAP:
+                fx_mix_curves[_FX_AUTO_MAP[a.parameter]] = a
+            elif a.parameter == "effect_mix":
+                generic_mix_curve = a
+
+        handled_fx_types: set[str] = set()
         if local_fx:
-            buf = apply_track_effects(buf, sr, bpm, local_fx)
-        else:
-            buf = dc_block(buf, sr)
+            for fx_idx, fx in enumerate(local_fx):
+                if not fx.enabled:
+                    continue
+                curve_for_fx: AutomationCurve | None = None
+                if generic_mix_curve is not None and (
+                    generic_mix_curve.effect_index == fx_idx
+                    or (generic_mix_curve.effect_index is None and fx.type in ("reverb", "delay", "chorus", "saturation"))
+                ):
+                    curve_for_fx = generic_mix_curve
+                elif fx.type in fx_mix_curves:
+                    curve_for_fx = fx_mix_curves[fx.type]
+
+                if curve_for_fx is not None and fx.type in ("reverb", "delay", "chorus", "saturation"):
+                    default_mix = float(fx.params.get("mix", 0.25))
+                    mix_arr = _evaluate_automation(curve_for_fx, total_samples, sr, bpm, start_beat, default_mix)
+                    buf = _apply_effect_with_mix_automation(buf, sr, bpm, fx, mix_arr)
+                    handled_fx_types.add(fx.type)
+                else:
+                    buf = apply_track_effects(buf, sr, bpm, [fx])
+
+        # If an effect mix automation targets an effect not explicitly in track.effects, synthesize it with defaults
+        for fx_type, curve in fx_mix_curves.items():
+            if fx_type not in handled_fx_types:
+                mix_arr = _evaluate_automation(curve, total_samples, sr, bpm, start_beat, 0.25)
+                buf = _apply_effect_with_mix_automation(buf, sr, bpm, EffectConfig(type=fx_type, params={}), mix_arr)
+
+        buf = dc_block(buf, sr)
         return sanitize_audio(buf)
 
     def render(

@@ -1,0 +1,321 @@
+{
+  "project_id": "v1_demo",
+  "render_range": {
+    "start_bar": 1,
+    "end_bar": 16
+  },
+  "sample_rate": 44100,
+  "duration_sec": 46.151,
+  "cache": {
+    "hits": [],
+    "misses": [
+      "drums",
+      "bass",
+      "guitar",
+      "harp",
+      "pad",
+      "lead"
+    ]
+  },
+  "loudness": {
+    "integrated_lufs": -18.77,
+    "lra_lu": 13.39,
+    "rms_db": -22.22,
+    "sample_peak_dbfs": -3.22,
+    "true_peak_dbtp": -3.12,
+    "crest_factor_db": 19.0,
+    "pre_limiter_peak_dbfs": -3.22,
+    "glue_max_gr_db": 0.72,
+    "limiter_max_gr_db": -0.0
+  },
+  "clipping": {
+    "clipped_samples": 0,
+    "regions": []
+  },
+  "stereo": {
+    "width": 0.385,
+    "phase_correlation": 0.438,
+    "mono_compatibility_warning": false
+  },
+  "frequency_bands_7": {
+    "Sub": {
+      "ratio_pct": 6.33,
+      "energy_db": -35.63
+    },
+    "Bass": {
+      "ratio_pct": 18.82,
+      "energy_db": -30.89
+    },
+    "Low-Mid": {
+      "ratio_pct": 13.89,
+      "energy_db": -32.21
+    },
+    "Mid": {
+      "ratio_pct": 48.73,
+      "energy_db": -26.76
+    },
+    "High-Mid": {
+      "ratio_pct": 11.44,
+      "energy_db": -33.06
+    },
+    "Presence": {
+      "ratio_pct": 0.52,
+      "energy_db": -46.48
+    },
+    "Air": {
+      "ratio_pct": 0.26,
+      "energy_db": -49.44
+    }
+  },
+  "track_frequency_bands_db": {
+    "drums": {
+      "Sub": -37.27,
+      "Bass": -33.23,
+      "Low-Mid": -48.07,
+      "Mid": -46.48,
+      "High-Mid": -45.52,
+      "Presence": -52.37,
+      "Air": -50.1
+    },
+    "bass": {
+      "Sub": -40.19,
+      "Bass": -36.64,
+      "Low-Mid": -53.09,
+      "Mid": -65.51,
+      "High-Mid": -96.83,
+      "Presence": -106.79,
+      "Air": -110.35
+    },
+    "guitar": {
+      "Sub": -94.14,
+      "Bass": -46.33,
+      "Low-Mid": -41.43,
+      "Mid": -39.35,
+      "High-Mid": -42.29,
+      "Presence": -54.23,
+      "Air": -77.79
+    },
+    "harp": {
+      "Sub": -93.34,
+      "Bass": -74.64,
+      "Low-Mid": -49.2,
+      "Mid": -40.02,
+      "High-Mid": -44.34,
+      "Presence": -52.14,
+      "Air": -74.92
+    },
+    "pad": {
+      "Sub": -115.2,
+      "Bass": -43.9,
+      "Low-Mid": -41.79,
+      "Mid": -45.05,
+      "High-Mid": -60.78,
+      "Presence": -82.52,
+      "Air": -114.03
+    },
+    "lead": {
+      "Sub": -100.19,
+      "Bass": -86.26,
+      "Low-Mid": -34.55,
+      "Mid": -27.99,
+      "High-Mid": -35.09,
+      "Presence": -54.29,
+      "Air": -89.61
+    }
+  },
+  "masking_warnings": [
+    {
+      "track_a": "drums",
+      "track_b": "bass",
+      "band": "Bass",
+      "center_hz": 122,
+      "severity": "high",
+      "track_a_pct": 63.87,
+      "track_b_pct": 68.2,
+      "suggestion": "Apply highpass filter (~100Hz) on non-bass track or add sidechain compression between 'drums' and 'bass' around 122Hz."
+    }
+  ],
+  "energy_curve_by_bar": [
+    {
+      "bar": 1,
+      "lufs": -25.45,
+      "rms_db": -29.38
+    },
+    {
+      "bar": 2,
+      "lufs": -25.33,
+      "rms_db": -28.9
+    },
+    {
+      "bar": 3,
+      "lufs": -25.83,
+      "rms_db": -29.43
+    },
+    {
+      "bar": 4,
+      "lufs": -25.32,
+      "rms_db": -29.1
+    },
+    {
+      "bar": 5,
+      "lufs": -18.69,
+      "rms_db": -21.37
+    },
+    {
+      "bar": 6,
+      "lufs": -18.78,
+      "rms_db": -21.56
+    },
+    {
+      "bar": 7,
+      "lufs": -18.74,
+      "rms_db": -21.52
+    },
+    {
+      "bar": 8,
+      "lufs": -18.36,
+      "rms_db": -21.24
+    },
+    {
+      "bar": 9,
+      "lufs": -15.24,
+      "rms_db": -18.13
+    },
+    {
+      "bar": 10,
+      "lufs": -15.47,
+      "rms_db": -18.47
+    },
+    {
+      "bar": 11,
+      "lufs": -15.79,
+      "rms_db": -18.64
+    },
+    {
+      "bar": 12,
+      "lufs": -15.67,
+      "rms_db": -18.58
+    },
+    {
+      "bar": 13,
+      "lufs": -26.63,
+      "rms_db": -30.23
+    },
+    {
+      "bar": 14,
+      "lufs": -22.86,
+      "rms_db": -25.94
+    },
+    {
+      "bar": 15,
+      "lufs": -22.77,
+      "rms_db": -25.85
+    },
+    {
+      "bar": 16,
+      "lufs": -23.07,
+      "rms_db": -26.26
+    }
+  ],
+  "musicality": {
+    "scale_violations_count": 0,
+    "scale_violations": [],
+    "constraint_violations_count": 0,
+    "constraint_violations": {},
+    "pitch_range_overlaps": [
+      {
+        "track_a": "guitar",
+        "track_b": "harp",
+        "overlap_semitones": 14,
+        "overlap_range": "C4-D5"
+      },
+      {
+        "track_a": "guitar",
+        "track_b": "pad",
+        "overlap_semitones": 26,
+        "overlap_range": "C3-D5"
+      },
+      {
+        "track_a": "guitar",
+        "track_b": "lead",
+        "overlap_semitones": 12,
+        "overlap_range": "D4-D5"
+      },
+      {
+        "track_a": "harp",
+        "track_b": "pad",
+        "overlap_semitones": 14,
+        "overlap_range": "C4-D5"
+      },
+      {
+        "track_a": "harp",
+        "track_b": "lead",
+        "overlap_semitones": 17,
+        "overlap_range": "D4-G5"
+      },
+      {
+        "track_a": "pad",
+        "track_b": "lead",
+        "overlap_semitones": 12,
+        "overlap_range": "D4-D5"
+      }
+    ],
+    "repetition_warnings": [],
+    "melody_contour": {
+      "harp": {
+        "note_count": 160,
+        "pitch_span_semitones": 33,
+        "lowest_note": "C4",
+        "highest_note": "A6",
+        "flat_ratio": 0.157,
+        "stepwise_ratio": 0.245,
+        "large_leap_ratio": 0.34,
+        "assessment": "balanced contour"
+      },
+      "lead": {
+        "note_count": 33,
+        "pitch_span_semitones": 17,
+        "lowest_note": "D4",
+        "highest_note": "G5",
+        "flat_ratio": 0.281,
+        "stepwise_ratio": 0.5,
+        "large_leap_ratio": 0.094,
+        "assessment": "balanced contour"
+      }
+    },
+    "section_contrast": [
+      {
+        "name": "Intro",
+        "start_bar": 1,
+        "end_bar": 4,
+        "mean_lufs": -25.48,
+        "mean_notes_per_bar": 24.25
+      },
+      {
+        "name": "Verse",
+        "start_bar": 5,
+        "end_bar": 8,
+        "mean_lufs": -18.64,
+        "mean_notes_per_bar": 33.0
+      },
+      {
+        "name": "Chorus",
+        "start_bar": 9,
+        "end_bar": 12,
+        "mean_lufs": -15.54,
+        "mean_notes_per_bar": 53.75
+      },
+      {
+        "name": "Outro",
+        "start_bar": 13,
+        "end_bar": 16,
+        "mean_lufs": -23.83,
+        "mean_notes_per_bar": 20.75
+      }
+    ],
+    "section_contrast_warnings": []
+  },
+  "warnings_summary": [
+    "Masking (high): drums vs bass in Bass (122Hz)."
+  ]
+}
